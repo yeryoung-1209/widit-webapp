@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Widit">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Widit</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="stage">
+  <div id="app">
+    <div id="screens"></div>
+    <nav id="tabbar">
+      <div class="tbg"></div>
+      <button data-tab="0"><span class="ic"><img class="off" src="a/t_home.svg"><img class="on" src="a/t_home_on.svg"></span><b>Home</b></button>
+      <button data-tab="1"><span class="ic"><img class="off" src="a/t_shop.svg"><img class="on" src="a/t_shop_on.svg"></span><b>Shopping</b></button>
+      <button data-tab="2"><span class="ic"><img class="off" src="a/t_widit.svg"><img class="on dk" src="a/t_widit.svg"></span><b>Widit</b></button>
+      <button data-tab="3"><span class="ic"><img class="off" src="a/t_cart.svg"><img class="on dk" src="a/t_cart.svg"><i id="badge"></i></span><b>Cart</b></button>
+      <button data-tab="4"><span class="ic"><img class="off" src="a/t_my.svg"><img class="on dk" src="a/t_my.svg"></span><b>MY</b></button>
+    </nav>
+    <div id="toast"><span class="ck">✓</span><span id="toastText"></span></div>
+    <div id="faceid"><div class="box"><svg viewBox="0 0 72 72" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 20V12a8 8 0 0 1 8-8h8M52 4h8a8 8 0 0 1 8 8v8M68 52v8a8 8 0 0 1-8 8h-8M20 68h-8a8 8 0 0 1-8-8v-8"/>
+      <path id="fiFace" d="M25 26v5M47 26v5M36 26v13h-3M27 49c5 4 13 4 18 0"/>
+      <path id="fiCheck" d="M22 37l10 10 18-20" stroke="#34c759" stroke-width="5" style="display:none"/></svg></div></div>
+    <div id="finger"></div>
+    <div id="demoBadge">Touch to explore</div>
+    <div id="loader"><div>Widit<div class="bar"><i id="lbar"></i></div></div></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
