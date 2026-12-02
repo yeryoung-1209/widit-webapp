@@ -457,7 +457,7 @@ function siriAnim(content, sc){
 /* =========================================================
    IMAGE SCREENS (Figma @3x renders)
    ========================================================= */
-const DIM = {"s04":{"h":874,"bg":"#7b7a7a","tbg":"#f4f4f4"},"s10":{"h":860,"bg":"#f8f8f8","tbg":"#f1f1f1"},"s11":{"h":860,"bg":"#f8f8f8","tbg":"#f1f1f1"},"s12":{"h":874,"bg":"#f7f8fa","tbg":"#f8f8fc"},"s13":{"h":874,"bg":"#dddddd","tbg":"#111111"},"s14":{"h":874,"bg":"#636573","tbg":"#616573"},"s15":{"h":874,"bg":"#313d6e","tbg":"#000000"},"s16":{"h":874,"bg":"#0d1c59","tbg":"#000000"},"s17":{"h":874,"bg":"#0d1c59","tbg":"#000000"},"s18":{"h":874,"bg":"#0d1c59","tbg":"#000000"},"s19":{"h":874,"bg":"#5b5c5d","tbg":"#020407"},"s20":{"h":874,"bg":"#0d1c59","tbg":"#000000"},"s21":{"h":874,"bg":"#0d1c59","tbg":"#000000"},"s22":{"h":1236,"bg":"#010101","tbg":"#010101","bot":126},"s23":{"h":874,"bg":"#17181b","tbg":"#050607"},"s24":{"h":874,"bg":"#0d1c59","tbg":"#000000"},"s25":{"h":874,"bg":"#ededed","tbg":"#dfdee0"},"s26":{"h":874,"bg":"#ffffff","tbg":"#fafafa"},"s27":{"h":874,"bg":"#6d86ce","tbg":"#242324"},"s28":{"h":874,"bg":"#ecedf1","tbg":"#f0f1f2"},"s29":{"h":874,"bg":"#f7f7f7","tbg":"#f1f1f1"},"s30":{"h":874,"bg":"#f1f1f1","tbg":"#ffffff"},"s31":{"h":874,"bg":"#f7f7f7","tbg":"#f1f1f1"},"s32":{"h":874,"bg":"#f1f1f1","tbg":"#e3e3e3"},"s33":{"h":874,"bg":"#ffffff","tbg":"#f2f2f2"},"s34":{"h":874,"bg":"#fafafa","tbg":"#fafafa"},"s35":{"h":874,"bg":"#f7f7f7","tbg":"#f1f1f1"}};
+const DIM = {"s04":{"h":874,"bg":"#7b7a7a","tbg":"#f4f4f4"},"s10":{"h":860,"bg":"#f8f8f8","tbg":"#f1f1f1"},"s11":{"h":860,"bg":"#f8f8f8","tbg":"#f1f1f1"},"s12":{"h":874,"bg":"#f7f8fa","tbg":"#f8f8fc"},"s13":{"h":874,"bg":"#dddddd","tbg":"#111111"},"s14":{"h":874,"bg":"#636573","tbg":"#616573"},"s15":{"h":874,"bg":"#313d6e","tbg":"#000000"},"s16":{"h":874,"bg":"#0d1c59","tbg":"#000000"},"s17":{"h":874,"bg":"#0d1c59","tbg":"#000000"},"s18":{"h":874,"bg":"#0d1c59","tbg":"#000000"},"s19":{"h":874,"bg":"#5b5c5d","tbg":"#020407"},"s20":{"h":874,"bg":"#0d1c59","tbg":"#000000"},"s21":{"h":874,"bg":"#0d1c59","tbg":"#000000"},"s22":{"h":1236,"bg":"#010101","tbg":"#010101","bot":126},"s23":{"h":874,"bg":"#17181b","tbg":"#050607"},"s24":{"h":874,"bg":"#0d1c59","tbg":"#000000"},"s25":{"h":874,"bg":"#ededed","tbg":"#dfdee0"},"s27":{"h":874,"bg":"#6d86ce","tbg":"#242324"}};
 const TAB_ROOT = ['home', 'shop', 's11', 'cart', 'my'];
 const tabRow = y => TAB_ROOT.map((t, i) => ({ r: [27 + 68 * i, y, 68, 53], go: t, tr: 'tab', id: 'tab' + i }));
 const BACK = { r: [14, 66, 56, 56], go: 'back', round: 1, id: 'back' };
@@ -483,16 +483,7 @@ const IMG = {
   s23: { hs: [{ id: 'cont', r: [18, 780, 366, 57], go: 's11', tr: 'fade', reset: 1 }], primary: 'cont' },
   s24: { hs: [{ id: 'any', r: [0, 140, 402, 620], go: 's17', tr: 'fade' }], auto: [3400, 's17', 'fade'], wave: [18, 393, 367, 138, 1.1] },
   s25: { hs: [{ id: 'rec', r: [201, 65, 121, 44], go: 's26', tr: 'tab', replace: 1 }, { id: 'mic', r: [332, 256, 56, 56], go: 's33', tr: 'up', round: 1 }, { r: [18, 395, 384, 120], go: 's33', tr: 'up' }], primary: 'mic' },
-  s26: { hs: [{ id: 'map', r: [80, 65, 121, 44], go: 'sep', tr: 'tab', replace: 1 }, { r: [18, 215, 366, 280], go: 's33', tr: 'up' }], primary: 'map' },
   s27: { siri: 1, hs: [{ r: [14, 66, 56, 56], go: 'sep', round: 1, tr: 'fade' }, { r: [332, 555, 56, 56], go: 'sep', round: 1, tr: 'fade' }, { id: 'finish', r: [200, 780, 190, 60], go: 's28', tr: 'fade' }, { r: [0, 200, 402, 330], go: 's28', tr: 'fade' }], auto: [6200, 's28', 'fade'] },
-  s28: { hs: [{ id: 'cont', r: [18, 780, 366, 57], go: 's29', tr: 'fade' }], primary: 'cont' },
-  s29: { hs: [{ id: 'banner', r: [18, 688, 330, 62], go: 's30' }, { id: 'pi', r: [18, 250, 366, 375], go: 'mydata' }, ...tabRow(796)], primary: 'banner' },
-  s30: { hs: [{ id: 'back', r: [14, 66, 56, 56], go: 's31', round: 1, tr: 'pop' }], primary: 'back' },
-  s31: { hs: [{ id: 'banner', r: [18, 688, 330, 62], go: 's32', tr: 'up' }, { r: [18, 250, 366, 375], go: 'mydata' }, ...tabRow(796)], primary: 'banner' },
-  s32: { hs: [{ id: 'any', r: [0, 0, 402, 874], go: 's34', toast: 'Pick-up complete', delay: 500 }], auto: [3600, 's34', 'fade', 'Pick-up complete'] },
-  s33: { hs: [{ id: 'talk', r: [0, 180, 402, 120], go: 's27', tr: 'fade' }, { id: 'map', r: [333, 254, 56, 56], go: 's34', round: 1 }], auto: [4200, 's27', 'fade'], wave: [88, 196, 227, 85, 1, 'light'] },
-  s34: { hs: [{ id: 'back', r: [14, 66, 56, 56], go: 'home', round: 1, tr: 'pop', reset: 1 }], primary: 'back' },
-  s35: { hs: [{ id: 'back', r: [13, 64, 56, 56], go: 'back', round: 1 }, { r: [18, 185, 366, 110], go: 'back' }, { r: [18, 375, 366, 470], go: 'back' }, ...tabRow(796)], primary: 'back' },
 };
 
 function buildImg(key){
@@ -598,7 +589,7 @@ function popToTab(t){ const root = TAB_ROOT[t]; stack = []; busy = false; go(roo
 function rerender(){ const k = curKey, p = cur._params; const el = build(k, p); el._key = k; screens.appendChild(el); if (SCR[k].mount) SCR[k].mount(el);
   el.querySelector('.scroll').scrollTop = cur.querySelector('.scroll').scrollTop; destroy(cur); cur = el; }
 function shown(key){
-  const cfg = IMG[key];
+  const cfg = IMG[key] || SCR[key];
   if (cfg && cfg.auto && !demo.on) autoT = setTimeout(() => { if (cfg.auto[3]) toast(cfg.auto[3]); go(cfg.auto[1], {}, cfg.auto[2] || 'push'); }, cfg.auto[0]);
   if (cfg && cfg.primary && !demo.on) hintT = setTimeout(() => { const el = cur.querySelector(`[data-id="${cfg.primary}"]`); el && el.classList.add('hint'); }, 3500);
 }
@@ -683,7 +674,7 @@ async function runDemo(){
     else if (op === 'swipe') { const r = cur.querySelector(`[data-id="${a}"]`); if (r) await animScroll(r, 'scrollLeft', (r.scrollWidth - r.clientWidth) * b, 2200); await sleep(200); }
     else if (op === 'tap') await tapEl(cur.querySelector(`[data-id="${a}"]`) || $(`#tabbar [data-id="${a}"]`));
     else if (op === 'tapTab') { const inScreen = cur.querySelector(`[data-id="tab${a}"]`); await tapEl(inScreen || $(`#tabbar [data-tab="${a}"]`)); }
-    else if (op === 'auto') { const cfg = IMG[curKey]; await sleep(cfg && cfg.auto ? cfg.auto[0] : 2000); if (!demo.on) break; if (cfg && cfg.auto && cfg.auto[3]) toast(cfg.auto[3]); go(cfg && cfg.auto ? cfg.auto[1] : 'home', {}, cfg && cfg.auto ? cfg.auto[2] : 'fade'); }
+    else if (op === 'auto') { const cfg = IMG[curKey] || SCR[curKey]; await sleep(cfg && cfg.auto ? cfg.auto[0] : 2000); if (!demo.on) break; if (cfg && cfg.auto && cfg.auto[3]) toast(cfg.auto[3]); go(cfg && cfg.auto ? cfg.auto[1] : 'home', {}, cfg && cfg.auto ? cfg.auto[2] : 'fade'); }
     else if (op === 'restart') { go('home', {}, 'fade', { reset: 1 }); demo.i = 0; }
   }
 }

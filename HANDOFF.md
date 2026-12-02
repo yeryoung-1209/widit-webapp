@@ -94,6 +94,16 @@ app/
 | `my` | MY (탭 4) |
 | `pick` | Widit 추천 중 고른 상품 상세 |
 | `sep` | Shop Separately 지도 + 바텀시트 |
+| `s26` (flow2) | Recommend 탭 — Complete your cart / Today's deals(실시간 카운트다운) / On your Widit's route, 가로 스크롤 + 담기 |
+| `s33` (flow2) | Talking to Widit — 음파 + Added items 수량 조절 |
+| `s28` (flow2) | 주문 확정 — 로봇 등장 + 포장 진행 카운트 |
+| `s29` / `s31` (flow2) | 홈 + 하단 픽업 배너 (packing / ready). 홈 탭에서도 `PK.mode`에 따라 배너 유지 |
+| `s30` (flow2) | 주문 진행 — 상품이 하나씩 포장 완료, 끝나면 Complete |
+| `s32` (flow2) | NFC 태그 — 링 펄스 → 읽는 중 → 체크 |
+| `pickdone` (flow2, 새 화면) | 픽업 완료 — 절약 시간·포인트·결제액, 로봇 복귀 |
+| `s34` (flow2) | 저니맵 — 타임라인이 순서대로 그려짐 |
+| `s35` (flow2) | 주변 매장 — 탭하면 현재 매장 변경 (쇼핑 탭 상단 매장명도 바뀜) |
+| `link` (flow2, 새 화면) | 폰↔Flow Widit 연결 상세 — s14 Connected의 'Connection details' 버튼에서 진입 |
 
 ### 이미지 기반 화면 (`IMG`, 파일은 `img/`)
 | key | Figma 화면 | 추가된 인터랙션 |
@@ -122,7 +132,7 @@ app/
 
 1. `app/` 안의 파일 수정 (대부분 `app.js`, `app.css`).
 2. 로컬 확인: `cd app && python3 -m http.server 8000` → 브라우저에서 `http://localhost:8000` (데스크톱에선 아이폰 프레임으로 보임). `#demo`를 붙이면 바로 자동 데모.
-3. **`sw.js` 첫 줄의 `const C='widit-v4'` 숫자를 올리기** (안 올리면 아이폰이 옛 버전을 캐시에서 계속 보여줌). 새 파일을 추가했다면 `sw.js`의 파일 목록에도 넣기.
+3. **`sw.js` 첫 줄의 `const C='widit-v5'` 숫자를 올리기** (안 올리면 아이폰이 옛 버전을 캐시에서 계속 보여줌). 새 파일을 추가했다면 `sw.js`의 파일 목록에도 넣기.
 4. 배포:
    ```
    cd ~/Documents/졸업전시/widit-webapp/app
@@ -154,7 +164,8 @@ app/
 - v1: Figma 프로토타입 자동재생 → 화질 문제로 폐기
 - v2: 화면을 3배 렌더 이미지 + 핫스팟으로 웹앱화 → 인터랙션 부족 지적
 - v3: 홈/쇼핑/검색/상세/데이터를 코드로 재구축, 탭바 고정, 가로 스크롤, 차트 애니메이션, 키보드 타이핑, 로봇 이동, 음파
-- v4 (현재): 로봇 이미지 교체, 연결 화면 테두리 빛, Face ID HUD, Shop Separately 재구축, 받아쓰기, 온라인 구매 플로우, GitHub 배포
+- v4: 로봇 이미지 교체, 연결 화면 테두리 빛, Face ID HUD, Shop Separately 재구축, 받아쓰기, 온라인 구매 플로우, GitHub 배포
+- v5 (현재, 2026-12-02): Widit 탭 지도 핀·로봇 호출 지도의 로봇을 새 로봇으로 교체, s26·s28~s35 코드화, 새 화면 link·pickdone, 자동 데모에 pickdone 추가. 리스트 구분선은 빼고 여백으로 그룹핑 (사용자 선호)
 
 **사용자 선호 / 하지 말 것**
 - Add to Cart 후 **초록색으로 바꾸지 말 것** → 파란색 유지
@@ -167,8 +178,13 @@ app/
 - Flow Widit 로봇 이미지는 새 이미지(`a/robot.webp`)로 통일
 
 ## 6. 남은 일 / 확인 필요
-- [ ] 제가 임의로 쓴 텍스트 확인: 상품 설명·평점·가격 일부, Shop Separately 9개 상품 가격, 체크아웃 주소/전화/주문번호, 배너 2·3번 문구, 레이더/막대 수치(Figma에서 눈대중)
-- [ ] Widit 탭 상단 카드의 지도 위 작은 로봇 일러스트(구 버전) 교체 여부
-- [ ] Shop Separately의 Recommend 탭(s26)은 아직 이미지 — 가로 스크롤 필요하면 코드로 재구축
-- [ ] 진행상황/태깅/저니맵(s29~s35)도 이미지 기반 — 필요시 코드화
-- [ ] 아직 못 만든 화면 후보: 폰↔로봇 연결 상세, 카드 태깅 후 픽업 완료 등
+- [ ] 임의로 쓴 텍스트 확인 (Figma에 없던 것)
+  - 상품 설명·평점·리뷰 수 전부, Shop Separately 9개 상품 가격, 체크아웃 주소/전화/주문번호(W-261202-0342), 배너 2·3번 문구, 레이더/막대 수치
+  - v5 추가분: Recommend 탭의 3번째 카드(ACV gummy)·'Goes with…' 라벨·딜 5번째(MEDIHEAL)·29ST 딜가 ₩33,590·딜 종료 카운트다운·경로 상품 통로/거리, 새 상품 5개(파스타/섬유유연제/키친타월/헤라/H&S) 설명
+  - 연결 상세(link)의 거리 0.8m·적재 3.2/40kg·토글 문구, 배터리는 s12에 맞춰 48%
+  - 주문 확정의 'Packing n of 5', 진행 화면의 'packed n of 5', NFC의 'Locker 03'·주문번호 W-260912-0571, 픽업 완료의 '24 min saved'
+  - 주변 매장: Gangnam(427 Teheran-ro) 추가, Hanam 주소(200 Misa-daero)는 Figma에서 잘려 있어 임의 작성
+- [ ] Figma와 다르게 바꾼 것: 저니맵 시간 '12:00 AM'→'12:00 PM', '13:00 AM'→'1:00 PM' (오타로 보여 수정)
+- [ ] 매장명 불일치: 쇼핑 탭은 Giheung, Widit 탭 이미지(s10/s11)는 Gangnam — 하나로 정할지 결정 필요
+- [ ] Widit 탭 Recent History 카드의 작은 로봇 아이콘(이미지 안)은 아직 구 버전
+- [ ] s29~s31 홈 배너의 '32min left'는 고정 문구 (실시간 카운트다운 원하면 수정)
