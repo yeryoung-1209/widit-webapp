@@ -30,13 +30,78 @@ const ico = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
 };
 
-/* ---------- s14 Connected: white edge glow with a short haptic buzz (replaces the image) ---------- */
+/* ---------- s14 Connected — port of widit_connect_phone.mp4 (2026-11-03, widit_connect/source/scene.html) ---------- */
 delete IMG.s14;
-SCR.s14 = { bg: '#121212', auto: [3400, 's15', 'fade'], render: () => `
-  <div class="cn-wrap"><div class="cn-glow"></div><div class="cn-glow soft"></div>
-    <div class="cn-t"><h2>Flow Widit A03<br>Connected</h2><p>Enjoy your shopping journey.</p></div></div>
+function connectScene(host) {
+  const K = 402 / 262, W = 262, H = host.clientHeight / K, cy = H / 2;   // scene is authored in the video's 262pt units
+  const scr = document.createElement('div'); scr.className = 'cg-scr'; Object.assign(scr.style, { width: W + 'px', height: H + 'px', transform: `scale(${K})` }); host.appendChild(scr);
+  const el = (cls, css, parent = scr) => { const e = document.createElement('div'); if (cls) e.className = cls; Object.assign(e.style, css || {}); parent.appendChild(e); return e; };
+  const g = { l: -2, t: -5, w: 266, h: H + 11, r: 30, op: .28, rx: '104.7%', ry: '47.2%', stops: [.40385, .55288, .70192, .85096, 1] }, st = g.stops;
+  const grad = `radial-gradient(ellipse ${g.rx} ${g.ry} at 50% 50%, rgba(0,0,0,0) ${st[0] * 100}%, rgba(29,36,64,.25) ${st[1] * 100}%, rgba(58,72,128,.5) ${st[2] * 100}%, rgba(87,108,191,.75) ${st[3] * 100}%, rgba(116,144,255,1) ${st[4] * 100}%)`;
+  const wash = el('cg-abs', { inset: 0, background: 'radial-gradient(ellipse 70% 60% at 50% 50%, rgba(116,144,255,.55), rgba(116,144,255,.18) 60%, rgba(116,144,255,0) 100%)', opacity: 0 });
+  const orb = el('cg-abs', { left: '50%', top: cy + 'px', width: '210px', height: '210px', borderRadius: '50%', filter: 'blur(6px)', opacity: 0,
+    background: 'radial-gradient(circle, rgba(140,165,255,.55) 0%, rgba(90,112,210,.28) 35%, rgba(58,72,128,.10) 58%, rgba(0,0,0,0) 72%)' });
+  const BIRTH = [.45, 1.05, 1.65];
+  const ripples = BIRTH.map(() => el('cg-ring', { top: cy + 'px', width: '640px', height: '640px', border: '1.5px solid rgba(160,180,255,.9)', boxShadow: '0 0 18px rgba(116,144,255,.55), inset 0 0 18px rgba(116,144,255,.35)', opacity: 0 }));
+  const shock = el('cg-ring', { top: cy + 'px', width: '640px', height: '640px', border: '3px solid rgba(220,228,255,1)', boxShadow: '0 0 34px 4px rgba(116,144,255,.7), inset 0 0 34px 4px rgba(116,144,255,.45)', opacity: 0, filter: 'blur(1.5px)' });
+  const glow = el('cg-glow', { left: g.l + 'px', top: g.t + 'px', width: g.w + 'px', height: g.h + 'px', borderRadius: g.r + 'px' }); glow.style.setProperty('--grad', grad); glow.style.setProperty('--gop', g.op);
+  const flash = el('cg-abs', { left: g.l + 'px', top: g.t + 'px', width: g.w + 'px', height: g.h + 'px', borderRadius: g.r + 'px', opacity: 0, filter: 'blur(4px)',
+    boxShadow: 'inset 0 0 28px 6px rgba(150,172,255,1), inset 0 0 70px 10px rgba(116,144,255,.8)', border: '3px solid rgba(225,232,255,.9)' });
+  const rimWrap = el('cg-rimWrap'); const rim = el('cg-rim', { left: g.l + 2 + 'px', top: g.t + 2 + 'px', width: g.w - 4 + 'px', height: g.h - 4 + 'px', borderRadius: g.r + 'px' }, rimWrap);
+  const label = el('cg-txt', { top: cy - 18 + 'px', fontSize: '16px', fontWeight: 500, color: '#c9d3ff' });
+  const title = el('cg-txt', { top: cy - 32 + 'px', width: '151.16px', fontSize: '19.547px', fontWeight: 700, color: '#f0f0f0', lineHeight: '22.805px', whiteSpace: 'normal', marginLeft: '-1.38px' });
+  title.innerHTML = 'Flow Widit A03<br>Connected';
+  const sub = el('cg-txt', { top: cy + 20.13 + 'px', width: '151.16px', fontSize: '9.122px', color: '#919191', lineHeight: 1.5, marginLeft: '-1.38px' }); sub.textContent = 'Enjoy your shopping journey.';
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, prog = (t, s, d) => clamp((t - s) / d);
+  const outCubic = k => 1 - Math.pow(1 - k, 3), outQuart = k => 1 - Math.pow(1 - k, 4), outExpo = k => k === 1 ? 1 : 1 - Math.pow(2, -10 * k);
+  const inOutSine = k => -(Math.cos(Math.PI * k) - 1) / 2, inCubic = k => k * k * k, smooth = k => k * k * (3 - 2 * k);
+  const spring = (t, f = 2.2, z = .55) => { if (t <= 0) return 0; const w = 2 * Math.PI * f, wd = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t)); };
+  const TC = 2.4;
+  const enter = (n, t, s0, { blur = 14, dy = 14, sc = .965 } = {}) => { const k = prog(t, s0, .75), sp = spring(t - s0, 1.6, .72);
+    n.style.opacity = outCubic(k); n.style.filter = `blur(${(1 - outExpo(k)) * blur}px)`; n.style.transform = `translate(-50%, ${(1 - sp) * dy}px) scale(${lerp(sc, 1, sp)})`; };
+  const render = t => { const tc = t - TC;
+    const orbIn = outCubic(prog(t, .15, .9)), collapse = prog(t, TC - .18, .22), breath = 1 + .07 * Math.sin(2 * Math.PI * (t - .15) / 1.2);
+    orb.style.transform = `translate(-50%, -50%) scale(${lerp(.55, 1, orbIn) * breath * (1 - .6 * inCubic(collapse)) + .9 * outCubic(prog(t, TC, .35))})`;
+    orb.style.opacity = orbIn * (1 - .25 * collapse) * (1 - smooth(prog(t, TC, .45)));
+    ripples.forEach((r, i) => { const a = (t - BIRTH[i]) / 1.7; if (a < 0 || a > 1) { r.style.opacity = 0; return; }
+      r.style.transform = `translate(-50%, -50%) scale(${lerp(.12, 1, outCubic(a))})`; r.style.opacity = .55 * smooth(clamp(a / .12)) * Math.pow(1 - a, 1.8); });
+    if (tc >= 0) { const a = prog(tc, 0, 1); shock.style.transform = `translate(-50%, -50%) scale(${lerp(.08, 1.45, outQuart(a))})`; shock.style.opacity = smooth(clamp(tc / .05)) * Math.pow(1 - a, 1.6); } else shock.style.opacity = 0;
+    const fl = tc < 0 ? 0 : smooth(clamp(tc / .08)) * Math.exp(-Math.max(0, tc - .08) / .32);
+    wash.style.opacity = .32 * fl;
+    const idle = lerp(.18, .5, inOutSine(prog(t, .2, 2))) * (1 + .12 * Math.sin(2 * Math.PI * (t - .15) / 1.2) * (1 - collapse));
+    glow.style.opacity = clamp((tc < 0 ? idle : lerp(.5, 1, spring(tc, 1.1, .6))) * .75);
+    glow.style.transform = `scale(${1 + .008 * Math.sin(Math.PI * clamp(tc / .6)) * (tc > 0 ? 1 : 0)})`;
+    flash.style.opacity = .55 * fl;
+    const ang = 90 + t * 200;
+    rim.style.background = `conic-gradient(from ${ang}deg at 50% 50%, rgba(116,144,255,0) 0deg, rgba(140,162,255,.75) 40deg, rgba(190,204,255,.9) 62deg, rgba(116,144,255,0) 110deg, rgba(116,144,255,0) 180deg, rgba(140,162,255,.75) 220deg, rgba(190,204,255,.9) 242deg, rgba(116,144,255,0) 290deg, rgba(116,144,255,0) 360deg)`;
+    rimWrap.style.opacity = .5 * smooth(prog(t, .3, .9)) * (1 - smooth(prog(t, TC - .05, .5)));
+    const lk = smooth(prog(t, .45, .5)), lo = smooth(prog(t, TC - .15, .3)), dots = Math.floor(((t - .45) / .35) % 4 + 4) % 4;
+    label.innerHTML = `Connecting<span style="display:inline-block;width:1.2em;text-align:left">${'.'.repeat(dots)}</span>`;
+    label.style.opacity = lk * (1 - lo) * (.82 + .18 * Math.sin(2 * Math.PI * (t - .15) / 1.2)); label.style.filter = `blur(${lo * 10}px)`;
+    label.style.transform = `translate(-50%, 0) translateX(.6em) scale(${1 + .06 * lo})`;
+    enter(title, t, TC + .12); enter(sub, t, TC + .27, { blur: 10, dy: 10 }); };
+  let raf, t0 = null; const loop = now => { if (t0 === null) t0 = now; const t = Math.min(5, (now - t0) / 1000); render(t); if (t < 5) raf = requestAnimationFrame(loop); };
+  render(0); raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf);
+}
+SCR.s14 = { bg: '#111', auto: [5600, 's15', 'fade'], render: () => `
+  <div class="cg-host" id="cgh"></div>
   <div class="tk-hit" style="top:140px;bottom:0;height:auto" data-go="s15" data-tr="fade" data-id="any"></div>
-  <button class="glass dk" style="left:18px;top:71px" data-go="s11" data-tr="fade" data-id="back"><img src="${A('i_back.svg')}" alt=""></button>` };
+  <button class="glass dk" style="left:18px;top:71px" data-go="s11" data-tr="fade" data-id="back"><img src="${A('i_back.svg')}" alt=""></button>`,
+  mount(el) { el._wave = connectScene(el.querySelector('#cgh')); } };
+
+/* ---------- s17 Widit's recommendation — cards come in one by one ---------- */
+delete IMG.s17;
+SCR.s17 = { bg: '#000', render: () => `
+  <div class="dark-bg"></div>
+  <div class="store-w" style="animation:up10 .5s both">Widit Store, Gangnam <img src="${A('i_arrowdown.svg')}" alt=""></div>
+  <div class="rc-h"><h2>Widit’s recommendation</h2><p>Choose your desired product from the 3 options!</p></div>
+  ${RECO.map((x, i) => `<div class="rc-card tap" style="top:${224 + i * 169}px;animation-delay:${.3 + i * .16}s" data-go="pick" data-p="${i}" data-id="c${i + 1}">
+    <div class="im${x.photo ? ' ph' : ''}"><img src="${A(x.img + '.webp')}" alt=""></div><div class="tx"><h4>${x.n.replace(' Laundry detergent', ' Laundry detergent')}</h4><p>${won(x.p)}</p></div></div>`).join('')}
+  <button class="rc-my" data-go="s22" data-id="myitems">my items</button>
+  <button class="glass rc-map" data-go="s34">${ico.map}</button>` };
+
+/* ---------- Widit tab: Recent History robot sits inside the card (no second robot under the tab bar) ---------- */
+IMG.s10.html = IMG.s11.html = `<img class="rthumb" src="a/robot_t.webp" style="left:318px;top:688px;width:50px;height:60px" alt="">`;
 
 /* ---------- image screens: real fixed CTA instead of the button baked into the picture ---------- */
 const _buildImg = buildImg;
@@ -47,16 +112,15 @@ buildImg = key => { const sc = _buildImg(key), c = IMG[key] && IMG[key].cta;
 IMG.s21.hs = []; IMG.s21.cta = { id: 'cont', label: 'Continue', go: 's22' };
 IMG.s23.hs = []; IMG.s23.cta = { id: 'cont', label: 'Continue', go: 's11', tr: 'fade', reset: 1 };
 
-/* ---------- Shop Separately: arrival countdown bar shrinks in real time ---------- */
-const SEP_TOTAL = 21.5 * 60e3; let sepEta = 0;
+/* ---------- Shop Separately: arrival countdown — exhibition speed (15:00 → 0:00 in 60 s, then loops), bar shrinks with it ---------- */
+const SEP_TOTAL = 21.5 * 60e3, SEP_ETA = 15 * 60e3, SEP_SPEED = 15; let sepT0 = 0;
 const _sepMount = SCR.sep.mount, _sepUnmount = SCR.sep.unmount;
-SCR.sep.mount = el => { _sepMount(el); if (!sepEta || sepEta < Date.now()) sepEta = Date.now() + 15 * 60e3;
+SCR.sep.mount = el => { _sepMount(el); if (!sepT0) sepT0 = Date.now();
   const fill = el.querySelector('#sfill'), dot = el.querySelector('#sdot'), t = el.querySelector('.sarr b');
-  [fill, dot].forEach(x => x.style.transition = 'width 1s linear, left 1s linear');
-  const tick = () => { const rem = Math.max(0, sepEta - Date.now()), w = rem / SEP_TOTAL * 100, s = Math.ceil(rem / 1000);
-    fill.style.width = w + '%'; dot.style.left = w + '%'; t.textContent = `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
-  [fill, dot].forEach(x => x.style.transition = 'none'); tick(); void fill.offsetWidth; [fill, dot].forEach(x => x.style.transition = 'width 1s linear, left 1s linear');
-  el._eta = setInterval(tick, 1000); };
+  fill.style.transition = dot.style.transition = 'none';
+  const tick = () => { let rem = SEP_ETA - (Date.now() - sepT0) * SEP_SPEED; if (rem <= 0) { sepT0 = Date.now(); rem = SEP_ETA; }
+    const w = rem / SEP_TOTAL * 100, s = Math.ceil(rem / 1000); fill.style.width = w + '%'; dot.style.left = w + '%'; t.textContent = `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
+  tick(); el._eta = setInterval(tick, 100); };
 SCR.sep.unmount = el => { _sepUnmount(el); clearInterval(el._eta); };
 
 /* ---------- s26 Shop Separately → Recommend ---------- */
@@ -106,21 +170,17 @@ SCR.s33 = { bg: '#fff', auto: [4200, 's27', 'fade'], render: () => `
 
 /* ---------- s28 order confirmed ---------- */
 SCR.s28 = { bg: '#eef0f6', render: () => `
-  <div class="cf-bg"><i></i><i></i><i></i></div>
+  <div class="cf-bg"></div>
   <div class="cf-txt"><h1>Your order is confirmed.<br>Be at Zone A5 in 10 minutes.</h1><p>Your order is ready for pickup.<br>Flow Widit will prepare your items safely.</p></div>
-  <img class="cf-robot" src="${A('robot.webp')}" alt="">
-  <div class="cf-st"><span class="spin"></span><b id="cfN">Packing 1 of ${ORDER.length} items</b></div>
   <div class="cta-bar" style="background:none"><button class="cta" data-act="cont" data-id="cont">Continue</button></div>`,
-  mount(el) { let i = 1; el._timer = setInterval(() => { if (i < ORDER.length) el.querySelector('#cfN').textContent = `Packing ${++i} of ${ORDER.length} items`; }, 1100); },
-  unmount(el) { clearInterval(el._timer); },
   act: { cont() { PK.mode = 'packing'; go('s29', {}, 'fade'); } } };
 
 /* ---------- s29 / s31 Home with the live pick-up banner ---------- */
 const pkBanner = mode => `<div class="pkb tap ${mode}" data-id="banner" ${mode === 'ready' ? 'data-go="s32" data-tr="up"' : 'data-go="s30"'}>
   <div><small>Estimated time 10:05</small><b>${mode === 'ready' ? 'Pick up now' : '32min left'}</b></div>
-  <div class="r"><small>Pick Up Zone</small><b>Zone A5</b></div><i class="ln"></i></div>`;
+  <div class="r"><small>Pick Up Zone</small><b>Zone A5</b></div></div>`;
 const _homeR = SCR.home.render;
-SCR.home.render = p => _homeR(p) + (PK.mode ? pkBanner(PK.mode) : '');
+SCR.home.render = p => { const h = _homeR(p); return PK.mode ? h.replace('<div class="page" style="padding-top:0">', '<div class="page" style="padding-top:0">' + pkBanner(PK.mode)) : h; };
 SCR.s29 = { tab: 0, bg: '#f1f1f1', render: p => { PK.mode = 'packing'; return SCR.home.render(p); } };
 SCR.s31 = { tab: 0, bg: '#f1f1f1', render: p => { PK.mode = 'ready'; return SCR.home.render(p); } };
 
@@ -142,16 +202,16 @@ SCR.s30 = { bg: '#f1f1f1', render: () => `
 
 /* ---------- s32 NFC tag at the pick-up zone ---------- */
 SCR.s32 = { bg: '#f1f1f1', auto: [4200, 'pickdone', 'fade'], render: () => `
-  <div class="nf-card"><div class="nf-fid"><svg viewBox="0 0 72 72" fill="none" stroke="#7cf08a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <img class="nf-card" src="${A('widit_card.webp')}" alt="">
+  <div class="nf-fid"><svg viewBox="0 0 72 72" fill="none" stroke="#7cf08a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
       <g class="fc"><path d="M8 22v-6a8 8 0 0 1 8-8h6M50 8h6a8 8 0 0 1 8 8v6M64 50v6a8 8 0 0 1-8 8h-6M22 64h-6a8 8 0 0 1-8-8v-6"/><path d="M26 28v5M46 28v5M36 28v12h-3M28 48c5 4 11 4 16 0"/></g>
       <path class="ck" d="M22 37l10 10 19-21" stroke-width="5"/></svg></div>
-    <div class="nf-info"><small>Widit Pick-up · Zone A5</small><b>Locker 03</b><span>Order W-260912-0571 · ${ORDER.reduce((s, [k]) => s + SEPQ[k], 0)} items · ${won(orderTotal())}</span></div></div>
   <div class="nf-ph"><i></i><i></i><div class="ph"><svg viewBox="0 0 40 40" fill="none"><rect x="12" y="5" width="16" height="30" rx="4" fill="#dbeafe" stroke="#1677ff" stroke-width="2"/><path d="M17 7.5h6" stroke="#1677ff" stroke-width="2" stroke-linecap="round"/></svg></div></div>
   <p class="nf-t" id="nfT">Hold the upper back of your iPhone<br>near the NFC reader.</p>
   <div class="tk-hit" style="top:0;height:874px;z-index:1" data-go="pickdone" data-tr="fade" data-id="any"></div>`,
   mount(el) { const t = el.querySelector('#nfT');
-    el._t1 = setTimeout(() => { el.classList.add('nf-read'); t.textContent = 'Reading…'; }, 1500);
-    el._t2 = setTimeout(() => { el.classList.add('nf-ok'); t.innerHTML = 'Tagged! Locker 03 is opening.'; }, 2700); },
+    el._t1 = setTimeout(() => { el.classList.add('nf-read'); t.innerHTML = 'Reading…<br>&nbsp;'; }, 1500);
+    el._t2 = setTimeout(() => { el.classList.add('nf-ok'); t.innerHTML = 'Tagged!<br>Locker 03 is opening.'; }, 2700); },
   unmount(el) { clearTimeout(el._t1); clearTimeout(el._t2); } };
 
 /* ---------- NEW: pick-up complete ---------- */

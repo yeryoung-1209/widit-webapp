@@ -96,14 +96,15 @@ app/
 | `sep` | Shop Separately 지도 + 바텀시트 |
 | `s26` (flow2) | Recommend 탭 — Complete your cart / Today's deals(실시간 카운트다운) / On your Widit's route, 가로 스크롤 + 담기 |
 | `s33` (flow2) | Talking to Widit — 음파 + Added items 수량 조절 |
-| `s28` (flow2) | 주문 확정 — 로봇 등장 + 포장 진행 카운트 |
-| `s29` / `s31` (flow2) | 홈 + 하단 픽업 배너 (packing / ready). 홈 탭에서도 `PK.mode`에 따라 배너 유지 |
+| `s28` (flow2) | 주문 확정 — Figma 7475-6258 그대로 (로봇·카운트 없음) |
+| `s29` / `s31` (flow2) | 홈 + 픽업 배너 — Figma 7475-6597처럼 Taste Signals 자리(top 681)에 스크롤과 함께. 홈 탭에서도 `PK.mode`에 따라 유지 |
 | `s30` (flow2) | 주문 진행 — 상품이 하나씩 포장 완료, 끝나면 Complete |
-| `s32` (flow2) | NFC 태그 — 링 펄스 → 읽는 중 → 체크 |
+| `s32` (flow2) | NFC 태그 — Figma 7475-6766 위치 그대로, 흰 카드 자리에 WIDIT 카드(Figma 5692-13084 → `a/widit_card.webp`) |
 | `pickdone` (flow2, 새 화면) | 픽업 완료 — 절약 시간·포인트·결제액, 로봇 복귀 |
 | `s34` (flow2) | 저니맵 — 타임라인이 순서대로 그려짐 |
 | `s35` (flow2) | 주변 매장 — 탭하면 현재 매장 변경 (쇼핑 탭 상단 매장명도 바뀜) |
-| `s14` (flow2) | Connected — 흰색 테두리 블러가 '지잉' 진동과 함께 켜짐 (컬러 테두리 X) |
+| `s14` (flow2) | Connected — 사용자가 11/3에 만든 `졸업전시/widit_connect/widit_connect_phone.mp4`(source/scene.html)를 그대로 코드로 이식: Connecting… 오브·링 → 연결 순간 쇼크웨이브 → 블러-인 텍스트 + 테두리 블러 |
+| `s17` (flow2) | Widit's recommendation — 카드 3개가 하나씩 등장 |
 
 ### 이미지 기반 화면 (`IMG`, 파일은 `img/`)
 | key | Figma 화면 | 추가된 인터랙션 |
@@ -165,7 +166,8 @@ app/
 - v2: 화면을 3배 렌더 이미지 + 핫스팟으로 웹앱화 → 인터랙션 부족 지적
 - v3: 홈/쇼핑/검색/상세/데이터를 코드로 재구축, 탭바 고정, 가로 스크롤, 차트 애니메이션, 키보드 타이핑, 로봇 이동, 음파
 - v4: 로봇 이미지 교체, 연결 화면 테두리 빛, Face ID HUD, Shop Separately 재구축, 받아쓰기, 온라인 구매 플로우, GitHub 배포
-- v6 (현재, 2026-12-02): 피드백 반영 — 체크 축소, 히트맵 납작, 추천어 칩 글자폭, 원형 로봇 심플 그래픽, s14 흰 테두리 블러, s21/s23 Continue 하단 고정, 방사형 점, Connection details·연결상세 삭제, Separately 진행바 실시간 감소, 주문 진행·픽업완료 연출 축소
+- v7 (현재, 2026-12-03): s17 카드 순차 등장(코드화), Recent History 로봇 위치 수정, s14 연결 영상 이식, s30 반짝임 제거, s28·홈 배너·s32를 Figma 그대로, s32 WIDIT 카드, Separately 진행바 전시용 속도
+- v6 (2026-12-02): 피드백 반영 — 체크 축소, 히트맵 납작, 추천어 칩 글자폭, 원형 로봇 심플 그래픽, s14 흰 테두리 블러, s21/s23 Continue 하단 고정, 방사형 점, Connection details·연결상세 삭제, Separately 진행바 실시간 감소, 주문 진행·픽업완료 연출 축소
 - v5 (2026-12-02): Widit 탭 지도 핀·로봇 호출 지도의 로봇을 새 로봇으로 교체, s26·s28~s35 코드화, 새 화면 pickdone, 자동 데모에 pickdone 추가. 리스트 구분선은 빼고 여백으로 그룹핑 (사용자 선호)
 
 **사용자 선호 / 하지 말 것**
@@ -174,7 +176,9 @@ app/
 - (v6) 연결 화면은 컬러 테두리 X → 흰색 테두리 블러 + 진동 느낌
 - (v6) Continue 등 하단 버튼은 이미지에 박힌 것 말고 하단 고정 CTA (`IMG[key].cta`)
 - (v6) 칩은 글자 길이에 맞게, 히트맵 칸은 납작하게, 방사형 점은 그래프와 같이 등장
-- (v6) Shop Separately 진행바는 도착까지 남은 시간에 따라 실시간으로 줄어듦
+- (v7) Shop Separately 진행바: 전시용 속도 — 15:00→0:00을 60초에 (시간·바 같이 줄어듦, 끝나면 반복). `SEP_SPEED`로 조절
+- (v7) Figma에 있는 화면은 임의로 연출/요소 추가 금지 — Figma 그대로 (s28, s29/s31 배너, s32). 진행바에 반짝이 효과 금지
+- (v7) 연결 화면은 widit_connect_phone.mp4 영상 그대로
 - Add to Cart 후 **초록색으로 바꾸지 말 것** → 파란색 유지
 - 상품 담으면 **Shopping 탭으로 돌아가기** (Widit 탭 아님)
 - CTA 버튼은 **하단 고정**, 하단 탭바는 **고정**
