@@ -78,7 +78,7 @@ function updateBadge(bump){ const b = $('#badge'); const n = cartCount(); b.text
 
 /* ---------- components ---------- */
 const card = (id, lg) => { const p = P[id]; return `<div class="card${lg ? ' lg' : ''} tap" data-go="product" data-p="${id}" data-id="card-${id}">
-  <img class="im" src="${A(p.img + '.webp')}" alt=""><img class="heart" src="${A('i_heart.svg')}" alt="">
+  <img class="im${p.photo ? ' ph' : ''}" src="${A(p.img + '.webp')}" alt=""><img class="heart" src="${A('i_heart.svg')}" alt="">
   <div class="br">${p.b}</div><div class="nm">${p.n}</div><div class="pr">${won(p.p)}</div>
   <button class="plus" data-add="${id}" data-id="plus-${id}"><img src="${A(lg ? 'i_plus2.svg' : 'i_plus.svg')}" alt=""></button></div>`; };
 const row = (ids, id) => `<div class="hs-row" data-id="${id || ''}">${ids.map(i => card(i)).join('')}</div>`;
@@ -212,7 +212,7 @@ SCR.list = { bg: '#fafafa', render: ({ p = 'Beauty' } = {}) => {
     g.animate([{ opacity: .2, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' }); } } };
 
 SCR.product = { bg: '#fff', render: ({ p = 'innerb', q } = {}) => { const x = P[p];
-  const sim = Object.keys(P).filter(k => k !== p).slice(0, 5);
+  const sim = typeof similarOf === 'function' ? similarOf(p) : Object.keys(P).filter(k => k !== p).slice(0, 5);
   return `<div class="scroll" style="background:#fff"><div style="padding-bottom:140px">
     <div class="hero"><div class="bg" style="background:radial-gradient(120% 90% at 50% 40%, ${x.t[0]} 0%, ${x.t[1]} 100%)"></div>
       <img class="pimg${x.photo ? ' photo' : ''}" src="${A(x.img + '.webp')}" alt=""><div class="dots2"><i></i><i></i><i></i><i></i></div></div>
