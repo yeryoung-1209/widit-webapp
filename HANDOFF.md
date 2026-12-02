@@ -1,0 +1,174 @@
+# Widit 졸업전시 웹앱 — 인수인계 문서
+
+> 최종 업데이트: 2026-12-02
+> 다음 Claude(또는 다른 작업자)는 이 문서만 읽으면 바로 이어서 작업할 수 있도록 정리했습니다.
+
+---
+
+## 0. 새 Claude 계정에서 시작할 때 붙여넣을 메시지
+
+```
+졸업전시용 Widit 웹앱 작업을 이어서 하려고 해.
+내 맥의 ~/Documents/졸업전시/widit-webapp/app 폴더(= GitHub repo yeryoung-1209/widit-webapp)에 있고,
+같은 폴더의 HANDOFF.md에 구조와 작업 이력이 다 정리돼 있어. 먼저 그 문서를 읽고 시작해줘.
+배포 주소: https://yeryoung-1209.github.io/widit-webapp/
+수정하면 git push 해서 GitHub Pages에 반영해줘 (sw.js 캐시 버전도 올려줘).
+```
+
+이 메시지를 쓰기 전에 Claude 데스크톱 앱에서 `문서/졸업전시` 폴더를 대화에 연결해 주세요 (+ 메뉴 → Add folder).
+
+---
+
+## 1. 파일이 어디에 있나
+
+| 무엇 | 위치 |
+|---|---|
+| **웹앱 소스 (최신, 이게 원본)** | 맥: `~/Documents/졸업전시/widit-webapp/app/` |
+| GitHub 저장소 | https://github.com/yeryoung-1209/widit-webapp (public, `main` 브랜치) |
+| **배포된 웹앱 (전시용 링크)** | https://yeryoung-1209.github.io/widit-webapp/ |
+| 이 인수인계 문서 | `app/HANDOFF.md` (GitHub에도 있음) |
+| Figma 원본 에셋 (PNG/SVG 원본) | `~/Documents/졸업전시/widit-webapp/assets/` |
+| Figma 3배 렌더 원본 (화면 PNG) | `~/Documents/졸업전시/widit-webapp/raw/` |
+| 첫 번째 버전 (이미지만 쓴 v1, 참고용) | `~/Documents/졸업전시/widit-webapp/app_v1_old/` |
+| 배포용 zip (최신본 압축) | `~/Documents/졸업전시/widit-webapp/widit-app.zip` |
+| Figma 파일 | https://www.figma.com/design/MtZLfzqgvLpp6p82zZLHRN/ (파일명: 제품개발) |
+| Claude 미리보기 아티팩트 (이전 계정 전용, v3에서 멈춤) | https://claude.ai/artifact/R1xwettYW9Rq79FLct5GXf — 새 계정에선 안 열림. GitHub 링크를 쓰세요. |
+
+### Figma 안에서 Claude가 만든 페이지
+- **`UI 찐최종`** — 원본 디자인. 손대지 않음 (예외: 처음에 Figma 프로토타입 연결용으로 보지 않음).
+- **`▶ 졸전 영상 루프`** — 1차 시도(Figma 프로토타입 자동재생). 지금은 안 씀. 지워도 됨.
+- **`⚙︎ 웹앱 export (자동생성)`** — 웹앱용 이미지를 뽑기 위한 3배 크기 복제본. 일부 레이어(로봇, 음파, 텍스트, 결제버튼 등)를 숨겨둔 상태. 화면 이미지를 다시 뽑을 때 사용. 지워도 웹앱은 영향 없음.
+
+---
+
+## 2. 웹앱 구조 (app 폴더)
+
+```
+app/
+├─ index.html          # 껍데기 (탭바, 토스트, 로더 등)
+├─ app.css             # 모든 스타일 + 애니메이션
+├─ app.js              # 데이터, 화면, 라우터, 인터랙션, 자동 데모 전부
+├─ sw.js               # 오프라인 캐시 (서비스워커) — 파일 바꾸면 버전 올리기!
+├─ manifest.webmanifest, icon-*.png   # 홈 화면에 추가용
+├─ a/                  # 상품 사진, 아이콘(svg), 로봇, 지도 등 에셋 (.webp)
+├─ img/                # Figma 화면 통째 렌더 (s04, s10~s35 .webp, 3배 해상도)
+├─ README.md, .nojekyll
+└─ HANDOFF.md          # 이 문서
+```
+
+- 기준 화면 크기: **402 × 874 (iPhone 16 Pro)**. `#app`을 화면 폭에 맞춰 `transform: scale()`로 확대/축소 → 모든 아이폰 대응.
+- 폰트: Pretendard (Latin 서브셋, `a/pretendard.woff2`).
+- 프레임워크 없음. 순수 HTML/CSS/JS.
+
+### app.js 안의 주요 블록 (위에서부터 순서대로)
+| 블록 | 내용 |
+|---|---|
+| `P` (catalog) | 모든 상품 데이터: 브랜드, 이름, 가격, 이미지, 배경 틴트, 설명. 상품 상세 페이지가 여기서 자동 생성됨. |
+| `LISTS` | 섹션/카테고리/테이스트 시그널별 상품 목록 |
+| `cart` | 장바구니 상태 (기본: lacto 2, tissue 1) |
+| `SCR.*` | **코드로 만든 화면**들 (아래 표) |
+| `RECO`, `SCR.pick` | Widit 추천 3개 → 고른 카드별 상세 |
+| `SCR.sep` | Shop Separately (로봇 이동 → 바텀시트 올라옴) |
+| `SCR.checkout`, `SCR.ordered` | 장바구니 → 온라인 구매 → 주문 완료 |
+| `payFlow()` | Face ID 결제 HUD |
+| `followAnim()` | Follow Flow Widit (걷는 듯한 줌 + 화살표) |
+| `siriAnim()` | 음성 받아쓰기 (단어별 등장 + 파란 블러) |
+| `IMG` | **이미지 기반 화면**들의 핫스팟/자동넘김/오버레이 설정 |
+| `startWave()` | 실시간 음파 캔버스 |
+| `mapAnim()` | 로봇 호출 지도에서 로봇 이동 |
+| `go()` | 라우터 (push / pop / fade / up / tab 전환) |
+| `DEMO` | 40초 무조작 시 자동 재생되는 데모 시나리오 |
+
+### 코드로 만든 화면 (`SCR`)
+| key | 화면 |
+|---|---|
+| `home` | 홈 (탭 0) |
+| `mydata` | My Widit Data — Type / Signals / Flow 탭 (레이더, 막대, 도넛, 히트맵 애니메이션) |
+| `shop` | 쇼핑 메인 (탭 1) — 배너 자동 슬라이드, 가로 스크롤, + 담기 |
+| `search` | 검색 — 실시간 검색어 롤링, 키보드 올라오며 "Inner beauty" 자동 타이핑 |
+| `results` | 검색 결과 |
+| `list` | View all / 카테고리 / 테이스트 시그널 리스트 |
+| `product` | 상품 상세 (모든 상품 공통 템플릿, CTA 하단 고정). `q:'picked'`/`'picking'`이면 Add to Cart 대신 상태바 |
+| `cart` | 장바구니 (탭 3) → Purchase |
+| `checkout`, `ordered` | 온라인 결제 → 주문 완료 |
+| `my` | MY (탭 4) |
+| `pick` | Widit 추천 중 고른 상품 상세 |
+| `sep` | Shop Separately 지도 + 바텀시트 |
+
+### 이미지 기반 화면 (`IMG`, 파일은 `img/`)
+| key | Figma 화면 | 추가된 인터랙션 |
+|---|---|---|
+| s04 | Emma's Hesitation Points | 빨간 불빛 깜빡임 (Quantity Check는 깜빡이지 않음) |
+| s10 | 위딧 첫화면 (Call/Start with cart) | 히스토리 로봇 이미지 교체 |
+| s11 | 위딧 첫화면 (Shop Together/Separately) — Widit 탭 | 〃 |
+| s12 | 로봇 오는 중 지도 | 로봇이 경로 따라 이동, 진행바 |
+| s13 | Flow Widit A03 has arrived | 새 로봇 이미지가 아래에서 올라오며 등장 |
+| s14 | Connected | 화면 테두리 빛 (Siri 스타일) |
+| s15, s16, s24 | 위딧 대화 (음파) | 실시간 음파, 자동 넘김 |
+| s17 | 추천 3개 | 고른 카드대로 `pick` 화면 |
+| s19 | Follow Flow Widit | 걷는 줌 + 바닥 화살표 + 남은 거리 |
+| s20 | Item picked up | Keep / Finish shopping 버튼 |
+| s21, s23 | Shopping complete / Order confirmed | |
+| s22 | 결제하기 | Pay 버튼 하단 고정 → Face ID |
+| s26 | Recommend 탭 (Separately) | |
+| s27 | "I want to add…" 음성 | 단어별 받아쓰기 + 음파 + 블러 |
+| s28~s35 | 주문완료 / 홈 배너 / 진행상황 / 태깅 / 저니맵 / 스토어 | |
+
+`img/s25.webp`는 이제 안 씀 (`sep` 코드 화면으로 대체).
+
+---
+
+## 3. 수정하고 배포하는 법
+
+1. `app/` 안의 파일 수정 (대부분 `app.js`, `app.css`).
+2. 로컬 확인: `cd app && python3 -m http.server 8000` → 브라우저에서 `http://localhost:8000` (데스크톱에선 아이폰 프레임으로 보임). `#demo`를 붙이면 바로 자동 데모.
+3. **`sw.js` 첫 줄의 `const C='widit-v4'` 숫자를 올리기** (안 올리면 아이폰이 옛 버전을 캐시에서 계속 보여줌). 새 파일을 추가했다면 `sw.js`의 파일 목록에도 넣기.
+4. 배포:
+   ```
+   cd ~/Documents/졸업전시/widit-webapp/app
+   git add -A && git commit -m "update" && git push
+   ```
+   1분쯤 뒤 GitHub Pages에 반영. (gh CLI는 맥에 `yeryoung-1209` 계정으로 로그인돼 있음)
+
+### 새 상품 추가
+`app.js`의 `P`에 항목 추가 → 이미지는 `a/`에 webp로. 사진형(배경 있는 사진)은 `photo:1`.
+
+### Figma에서 화면 이미지를 다시 뽑을 때 (이전 Claude가 쓴 방법)
+1. `⚙︎ 웹앱 export` 페이지의 해당 프레임(3배 크기)을 Figma MCP `get_screenshot`(maxDimension 6500, contentsOnly)으로 렌더 → 임시 URL.
+2. 클라우드에선 figma.com 다운로드가 막혀 있어서, **맥에서 Desktop Commander로 `curl`** 해서 `raw/`에 저장.
+3. 그림자 때문에 1295×2711처럼 크게 나오는 경우 (44,37) 오프셋으로 1206×2622로 크롭 → webp 변환 → `img/`.
+
+---
+
+## 4. 전시 아이폰 세팅
+1. Safari로 https://yeryoung-1209.github.io/widit-webapp/ 열기 → 공유 → **홈 화면에 추가**
+2. 홈 화면 아이콘으로 실행 (전체화면, 한 번 열면 오프라인에서도 동작)
+3. 설정 → 디스플레이 → 자동 잠금 **안 함**
+4. 설정 → 손쉬운 사용 → **사용법 유도(Guided Access)** 켜고 앱에서 측면 버튼 3번 → 관람객이 앱 밖으로 못 나감
+5. 40초 아무도 안 만지면 자동 데모(한 바퀴 약 3분), 터치하면 바로 관람객 조작
+6. 숨은 리셋: 왼쪽 위 모서리 2.5초 길게 누르기 → 홈으로
+
+---
+
+## 5. 작업 이력 & 사용자 피드백 (지켜야 할 것)
+- v1: Figma 프로토타입 자동재생 → 화질 문제로 폐기
+- v2: 화면을 3배 렌더 이미지 + 핫스팟으로 웹앱화 → 인터랙션 부족 지적
+- v3: 홈/쇼핑/검색/상세/데이터를 코드로 재구축, 탭바 고정, 가로 스크롤, 차트 애니메이션, 키보드 타이핑, 로봇 이동, 음파
+- v4 (현재): 로봇 이미지 교체, 연결 화면 테두리 빛, Face ID HUD, Shop Separately 재구축, 받아쓰기, 온라인 구매 플로우, GitHub 배포
+
+**사용자 선호 / 하지 말 것**
+- Add to Cart 후 **초록색으로 바꾸지 말 것** → 파란색 유지
+- 상품 담으면 **Shopping 탭으로 돌아가기** (Widit 탭 아님)
+- CTA 버튼은 **하단 고정**, 하단 탭바는 **고정**
+- 상태바는 넣지 않음 (아이폰 실제 상태바 사용)
+- Already Picked-up 상품 상세엔 **Add to Cart 없음**
+- 결제 시 바텀시트 중복 금지 → Face ID HUD만
+- Quantity Check 불빛은 깜빡이지 않음
+- Flow Widit 로봇 이미지는 새 이미지(`a/robot.webp`)로 통일
+
+## 6. 남은 일 / 확인 필요
+- [ ] 제가 임의로 쓴 텍스트 확인: 상품 설명·평점·가격 일부, Shop Separately 9개 상품 가격, 체크아웃 주소/전화/주문번호, 배너 2·3번 문구, 레이더/막대 수치(Figma에서 눈대중)
+- [ ] Widit 탭 상단 카드의 지도 위 작은 로봇 일러스트(구 버전) 교체 여부
+- [ ] Shop Separately의 Recommend 탭(s26)은 아직 이미지 — 가로 스크롤 필요하면 코드로 재구축
+- [ ] 진행상황/태깅/저니맵(s29~s35)도 이미지 기반 — 필요시 코드화
+- [ ] 아직 못 만든 화면 후보: 폰↔로봇 연결 상세, 카드 태깅 후 픽업 완료 등
