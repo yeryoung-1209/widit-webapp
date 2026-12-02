@@ -19,7 +19,7 @@ Object.assign(P, {
 
 /* ---------- shared state ---------- */
 const PK = { mode: null };          // pick-up banner on Home: null | 'packing' | 'ready'
-let STORE = 'Giheung';
+let STORE = 'Gangnam';
 const ORDER = [['lacto', 2], ['blender', 1], ['crocs', 1], ['lamp', 1], ['tissue', 1]];
 const SEPQ = Object.fromEntries(ORDER);
 const ORDER_IMG = k => A((SPIMG[k] || P[k].img) + '.webp');
@@ -250,7 +250,7 @@ SCR.s34 = { bg: '#fafafa', render: () => `
   act: { back() { go('home', {}, 'pop', { reset: 1 }); } } };
 
 /* ---------- s35 nearby stores ---------- */
-const STORES = [['Giheung', '62 Singomae-ro, Giheung-gu, Yongin-si 17086', '8:00 PM', '0.4 km'], ['Gangnam', '427 Teheran-ro, Gangnam-gu, Seoul 06159', '10:00 PM', '18 km'],
+const STORES = [['Gangnam', '427 Teheran-ro, Gangnam-gu, Seoul 06159', '10:00 PM', '0.4 km'], ['Giheung', '62 Singomae-ro, Giheung-gu, Yongin-si 17086', '8:00 PM', '24 km'],
   ['Gangdong', '51 Godeok Biz Valley-ro, Gangdong-gu, 05203', '8:30 PM', '31 km'], ['Gwangmyeong', '17 Iljik-ro, Gwangmyeong-si 14352', '9:00 PM', '29 km'],
   ['Goyang', '420 Gwonnyul-daero, Deogyang-gu, 0551', '9:00 PM', '48 km'], ['Hanam', '200 Misa-daero, Hanam-si 12923', '9:30 PM', '35 km']];
 const storeCard = ([n, a, c, km], cur) => `<div class="stc tap ${cur ? 'cur' : ''}" ${cur ? '' : `data-act="pick" data-n="${n}"`}><h5>${n} Widit<em>${km}</em></h5><p>${a}</p><span><b>Now Open</b> · Closes at ${c}</span></div>`;

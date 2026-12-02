@@ -76,3 +76,19 @@ const similarOf = k => { const g = Object.keys(CAT).find(n => CAT[n].includes(k)
   const pool = (L ? L[1] : Object.keys(P)).filter(x => x !== k && P[x]); return pool.slice(0, 6); };
 /* warm the cache for the first rows people see */
 ['Clothes', 'Beauty', 'Food'].forEach(n => LISTS[n].slice(0, 4).forEach(k => { const i = new Image(); i.src = A(P[k].img + '.webp'); }));
+
+/* list filter chips actually sort: Best = rating, New = newest first, Price ↓ = high to low, On sale = discounted first, Bulk = multi-packs first */
+SCR.list.act.chip = (el, t) => { el.querySelectorAll('.lhead .chip').forEach(c => c.classList.remove('on')); t.classList.add('on');
+  const g = el.querySelector('.grid2'), cards = [...g.children]; cards.forEach((c, i) => { if (c.dataset.i === undefined) c.dataset.i = i; });
+  const p = c => P[c.dataset.p] || {}, k = t.textContent.trim(), bulk = c => /pack|x\d|\d+ ?(sticks|rolls|sheets|tablets|capsules)|set|kg|family/i.test(p(c).n) ? 0 : 1;
+  const by = { All: (a, b) => a.dataset.i - b.dataset.i, Best: (a, b) => p(b).r - p(a).r || p(b).rc - p(a).rc, New: (a, b) => b.dataset.i - a.dataset.i,
+    'Price ↓': (a, b) => p(b).p - p(a).p, 'On sale': (a, b) => (p(b).o ? 1 - p(b).p / p(b).o : 0) - (p(a).o ? 1 - p(a).p / p(a).o : 0) || a.dataset.i - b.dataset.i,
+    Bulk: (a, b) => bulk(a) - bulk(b) || a.dataset.i - b.dataset.i }[k] || ((a, b) => a.dataset.i - b.dataset.i);
+  cards.sort(by).forEach(c => g.appendChild(c));
+  g.animate([{ opacity: .2, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' }); };
+/* each product sits in its own aisle / zone instead of every item saying Aisle 07 */
+const AISLE = { clothes: 2, outer: 2, bottoms: 3, shoes: 4, bags: 5, acc: 5, beauty: 8, frag: 8, care: 9, torriden: 9, mask: 9, digital: 12, furniture: 14, home: 15, sports: 17, nutrition: 21, ready: 23, snack: 24, pantry: 25, drink: 26 };
+const _prodR = SCR.product.render;
+SCR.product.render = (prm = {}) => { const h = _prodR(prm), g = Object.keys(CAT).find(n => CAT[n].includes(prm.p)); if (!g) return h;
+  const a = AISLE[g], z = String(a * 3 + 7).padStart(3, '0');
+  return h.replace('Aisle 07 · Zone 021', `Aisle ${String(a).padStart(2, '0')} · Zone ${z}`); };
