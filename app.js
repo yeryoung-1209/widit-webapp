@@ -7,6 +7,8 @@
 const $ = (s, r = document) => r.querySelector(s);
 const won = n => '₩' + n.toLocaleString('en-US');
 const A = n => `a/${n}`;
+/* simple robot-head graphic (same as the Figma map pins) */
+const ROBOT_IC = '<svg viewBox="0 0 24 24"><circle cx="12" cy="3" r="1.6"/><rect x="11.2" y="3" width="1.6" height="3"/><rect x="4.5" y="6" width="15" height="12.5" rx="5"/><rect x="2.2" y="10" width="2.3" height="4.6" rx="1.1"/><rect x="19.5" y="10" width="2.3" height="4.6" rx="1.1"/><rect x="8.6" y="10.2" width="2.2" height="3.6" rx="1.1" fill="#fff"/><rect x="13.2" y="10.2" width="2.2" height="3.6" rx="1.1" fill="#fff"/></svg>';
 
 /* ---------- catalog ---------- */
 const P = {
@@ -146,7 +148,7 @@ SCR.search = { tab: 1, bg: '#fafafa', render: () => `
     <div class="trend-list" id="tlist">${TRENDS.map((t, i) => `<div class="tap" data-act="word" data-w="${t[0]}"><b>${i + 1}</b><span>${t[0]}</span>${arrowOf(t[1])}</div>`).join('')}</div>
     <div class="sec-h" style="margin-top:30px"><h3>Widit’s Recommended Words</h3></div>
     <div class="words" data-id="words">${['Cookies','Jam','Tools','Bakery','Torriden','Winter Outers','Collagen','Inner beauty','Probiotics','Olive Oil','Gummy','Bath Tissue','Face Mask','Macarons']
-      .map(w => `<div class="word" data-act="word" data-w="${w}">${w}</div>`).join('')}</div>
+      .reduce((r, w, i) => (r[i % 2].push(w), r), [[], []]).map(row => `<div class="wrow">${row.map(w => `<div class="word" data-act="word" data-w="${w}">${w}</div>`).join('')}</div>`).join('')}</div>
     <div class="sec-h" style="margin-top:34px"><h3>Categories</h3></div>
     <div class="cats">${[['cat_digital','Digital/TV',.7],['cat_furniture','Furniture/Bed'],['cat_sports','Sports/Gym'],['cat_nutrition','Nutrition'],['cat_beauty','Beauty/Care'],['cat_clothes','Clothes/Bags'],['cat_acc','Accessories'],['cat_food','Food',.9],['cat_gift','Gift Set']]
       .map(([i, l, s]) => `<div class="ctile" data-go="list" data-p="${l}"><div class="bx"><img src="${A(i + '.webp')}" style="${s ? `width:${s * 100}%;height:${s * 100}%;object-fit:contain` : ''}" alt=""></div><p>${l}</p></div>`).join('')}</div>
@@ -277,11 +279,11 @@ function radarSVG(){
   const rings = [.33, .66, 1].map(f => `<circle cx="${cx}" cy="${cy}" r="${R * f}" fill="none" stroke="#e3e3e3"/>`).join('');
   const axes = RADAR.map((_, i) => { const [x, y] = pt(i, R * 1.18); return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#e3e3e3"/>`; }).join('');
   const poly = RADAR.map(([, v], i) => pt(i, R * v).join(',')).join(' ');
-  const dots = RADAR.map(([, v], i) => { const [x, y] = pt(i, R * v); return `<circle class="pt" style="transition-delay:${.7 + i * .08}s" cx="${x}" cy="${y}" r="5" fill="#2f4fe0"/>`; }).join('');
+  const dots = RADAR.map(([, v], i) => { const [x, y] = pt(i, R * v); return `<circle class="pt" style="transition-delay:${.7 + i * .08}s" cx="${x}" cy="${y}" r="3.5" fill="#2f4fe0"/>`; }).join('');
   const labels = RADAR.map(([l], i) => { if (i === 3) return ''; const [x, y] = pt(i, R * 1.32); const anchor = x < cx - 10 ? 'end' : x > cx + 10 ? 'start' : 'middle';
     const words = l.split(' '); const lines = words.length > 1 && l.length > 12 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [l];
     return `<text x="${x}" y="${y - (lines.length - 1) * 7}" text-anchor="${anchor}">${lines.map((s, k) => `<tspan x="${x}" dy="${k ? 15 : 4}">${s}</tspan>`).join('')}</text>`; }).join('');
-  return `<svg class="radar" viewBox="0 0 326 310">${rings}${axes}<g class="poly"><polygon points="${poly}" fill="rgba(47,79,224,.1)" stroke="#2f4fe0" stroke-width="2.4" stroke-linejoin="round"/></g>${dots}${labels}</svg>`;
+  return `<svg class="radar" viewBox="0 0 326 310">${rings}${axes}<g class="poly"><polygon points="${poly}" fill="rgba(47,79,224,.1)" stroke="#2f4fe0" stroke-width="2.4" stroke-linejoin="round"/>${dots}</g>${labels}</svg>`;
 }
 const pane = {
   type: () => `<div class="sec-h" style="margin-top:6px"><h3 class="lg">Shopping Personality</h3><a>View all</a></div>
@@ -354,7 +356,7 @@ SCR.sep = { bg: '#fafafa', render: () => `
     <path d="M43,754 V565 H205 V439" fill="none" stroke="#9fb0f2" stroke-width="2.4" stroke-dasharray="5 6"/>
     <path class="strail" d="M205,439 V218 Q205,210 213,210 H285 Q293,210 293,202 V142" fill="none" stroke="#9fb0f2" stroke-width="2.4" stroke-dasharray="5 6"/>
     <path id="sroute" d="M205,439 V218 Q205,210 213,210 H285 Q293,210 293,202 V142" fill="none" stroke="#1d45e5" stroke-width="2.8" stroke-linecap="round"/></svg>
-  <div class="srobot" id="srobot" style="left:205px;top:439px"><div class="halo"></div><img src="${A('robot_t.webp')}" alt=""></div>
+  <div class="srobot" id="srobot" style="left:205px;top:439px"><div class="halo"></div><span class="rb-ic">${ROBOT_IC}</span></div>
   <div class="segc"><button class="on">Map</button><button data-go="s26" data-tr="tab" data-id="rec">Recommend</button></div>
   <div class="sheet" id="sheet">
     <div class="grab" data-act="sheet"><i></i></div>
@@ -374,12 +376,11 @@ SCR.sep = { bg: '#fafafa', render: () => `
     const L = path.getTotalLength(), T = 4200; let start = null;
     const quick = Date.now() - (SCR.sep._last || 0) < 60000; SCR.sep._last = Date.now();
     if (quick) { const pt = path.getPointAtLength(L); rb.style.left = pt.x + 'px'; rb.style.top = pt.y + 'px'; path.setAttribute('stroke-dasharray', `${L} ${L}`); path.setAttribute('stroke-dashoffset', `${-L}`); setTrail(L, 1);
-      fill.style.width = '70%'; dot.style.left = '70%'; el.querySelector('#spick').textContent = '3 of 3 items picked'; sheet.style.transition = 'none'; sheet.classList.add('up'); return; }
+      el.querySelector('#spick').textContent = '3 of 3 items picked'; sheet.style.transition = 'none'; sheet.classList.add('up'); return; }
     const ease = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
     const step = now => { if (start === null) start = now + 600; const p = Math.max(0, Math.min(1, (now - start) / T)), e = ease(p), pt = path.getPointAtLength(L * e);
       rb.style.left = pt.x + 'px'; rb.style.top = pt.y + 'px'; path.setAttribute('stroke-dasharray', `${L} ${L}`); path.setAttribute('stroke-dashoffset', `${-L * e}`); setTrail(L, e);
-      const w = 40 + 30 * e; fill.style.width = w + '%'; dot.style.left = w + '%';
-      if (p < 1) el._raf = requestAnimationFrame(step);
+            if (p < 1) el._raf = requestAnimationFrame(step);
       else { rb.classList.add('arrived'); el.querySelector('#spick').textContent = '3 of 3 items picked'; el._t = setTimeout(() => sheet.classList.add('up'), 450); } };
     el._raf = requestAnimationFrame(step);
   },
@@ -615,7 +616,7 @@ const app = $('#app');
 document.addEventListener('touchstart', () => {}, { passive: true });
 app.addEventListener('click', e => {
   if (busy) return;
-  const el = e.target.closest('[data-add],[data-go],[data-back],[data-act],[data-tab],[data-toast],.hs,.pill');
+  const el = e.target.closest('[data-add],[data-go],[data-back],[data-act],[data-tab],[data-toast],.hs,.pill,.xcta');
   if (!el || !cur || !(cur.contains(el) || $('#tabbar').contains(el))) return;
   if (el.dataset.add) { e.stopPropagation(); const c = el.closest('.card'); flyToCart(c.querySelector('.im'), el.dataset.add); toast('Added to cart'); return; }
   if (el.dataset.tab !== undefined && $('#tabbar').contains(el)) { const t = +el.dataset.tab; if (tabOf(curKey) === t && !stack.length) return; go(TAB_ROOT[t], {}, 'tab'); return; }

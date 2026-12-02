@@ -3,7 +3,7 @@
    v5 — code-built screens that replace image screens
    s26 Recommend · s28 order confirmed · s29/s31 home + pick-up banner
    s30 order progress · s32 NFC tag · s33 talking to Widit · s34 journey map
-   s35 nearby stores · NEW: link (phone ↔ robot detail), pickdone (pick-up complete)
+   s35 nearby stores · s14 connected · NEW: pickdone (pick-up complete)
    Loaded after app.js (uses P, SCR, IMG, DEMO, go, toast, flyToCart, startWave …)
    ========================================================= */
 
@@ -30,56 +30,34 @@ const ico = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
 };
 
-/* ---------- 1. Widit tab: replace the old pin robots with the new Flow Widit ---------- */
-const PINS = [[115.7, 261.7, 0], [173.3, 245, .5], [286.7, 273.3, 1]]
-  .map(([x, y, d]) => `<div class="mpin" style="left:${x}px;top:${y}px;animation-delay:${d}s"><i style="animation-delay:${d}s"></i><img src="a/robot_t.webp" alt=""></div>`).join('');
-IMG.s10.html += PINS; IMG.s11.html += PINS;
-/* robot coming on the store map (s12): new robot thumbnail instead of the drawn face */
-mapAnim = function (content, sc) {
-  const d = 'M136.5,201.5 V233 Q136.5,245 148.5,245 H327 Q339.5,245 339.5,257.5 V427.5';
-  content.insertAdjacentHTML('beforeend', `<svg style="position:absolute;left:0;top:0;width:402px;height:874px;z-index:3;pointer-events:none" viewBox="0 0 402 874">
-    <path id="route" d="${d}" fill="none" stroke="#2f4fe0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <div class="me" style="left:339.5px;top:427.5px"><i></i></div>
-    <div class="srobot sm" id="robot" style="left:136.5px;top:201.5px"><div class="halo"></div><img src="a/robot_t.webp" alt=""></div>
-    <div class="prog"><i id="pbar"></i></div>`);
-  const path = content.querySelector('#route'), robot = content.querySelector('#robot'), bar = content.querySelector('#pbar');
-  const L = path.getTotalLength(), T = 4600; let start = null, raf;
-  const ease = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-  const step = now => { if (start === null) start = now + 500; const p = Math.max(0, Math.min(1, (now - start) / T)), e = ease(p);
-    const pt = path.getPointAtLength(L * e); robot.style.left = pt.x + 'px'; robot.style.top = pt.y + 'px';
-    path.setAttribute('stroke-dasharray', `${L} ${L}`); path.setAttribute('stroke-dashoffset', `${-L * e}`); bar.style.width = (40 + 60 * e) + '%';
-    if (p < 1) raf = requestAnimationFrame(step); else robot.classList.add('arrived'); };
-  raf = requestAnimationFrame(step); sc._stopMap = () => cancelAnimationFrame(raf);
-};
-/* s14 Connected → connection details */
-IMG.s14.pills = [{ id: 'detail', r: [111, 520, 180], label: 'Connection details', go: 'link' }];
-IMG.s14.auto = [4600, 's15', 'fade'];
+/* ---------- s14 Connected: white edge glow with a short haptic buzz (replaces the image) ---------- */
+delete IMG.s14;
+SCR.s14 = { bg: '#121212', auto: [3400, 's15', 'fade'], render: () => `
+  <div class="cn-wrap"><div class="cn-glow"></div><div class="cn-glow soft"></div>
+    <div class="cn-t"><h2>Flow Widit A03<br>Connected</h2><p>Enjoy your shopping journey.</p></div></div>
+  <div class="tk-hit" style="top:140px;bottom:0;height:auto" data-go="s15" data-tr="fade" data-id="any"></div>
+  <button class="glass dk" style="left:18px;top:71px" data-go="s11" data-tr="fade" data-id="back"><img src="${A('i_back.svg')}" alt=""></button>` };
 
-/* ---------- NEW: phone ↔ Flow Widit connection detail ---------- */
-SCR.link = { bg: '#090c18', render: () => `
-  <div class="lk-bg"></div>
-  ${backBtn()}
-  <div class="pair"><div class="pr-dev robo"><img src="${A('robot_t.webp')}" alt=""></div><div class="pr-line"><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="pr-dev phone">${ico.phone}</div><div class="pr-ring"></div><div class="pr-ring r2"></div>
-    <svg class="pr-ok" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#2552f5"/><path d="M20 33l8 8 16-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div class="lk-h"><h2>Flow Widit A03</h2><p>Paired with Emma’s iPhone · Ultra Wideband</p></div>
-  <div class="lk-grid">
-    <div class="lk-t"><small>Battery</small><b><span data-n="48">0</span>%</b><div class="lk-bat"><i style="--v:.48"></i></div></div>
-    <div class="lk-t"><small>Distance</small><b><span data-n="0.8" data-f="1">0.0</span> m</b><em>Following you</em></div>
-    <div class="lk-t"><small>Basket load</small><b><span data-n="3.2" data-f="1">0.0</span> / 40 kg</b><div class="lk-bat"><i style="--v:.08"></i></div></div>
-    <div class="lk-t"><small>Signal</small><b>Strong</b><div class="lk-sig"><i></i><i></i><i></i><i></i></div></div>
-  </div>
-  <div class="lk-list">
-    ${[['pace', 'Follow at my walking pace', 1], ['stop', 'Stop when I’m 5 m away', 1], ['voice', 'Voice assistant', 1]]
-      .map(([k, t, on]) => `<div class="lk-row tap" data-act="tog" data-k="${k}"><span>${t}</span><i class="sw ${on ? 'on' : ''}"></i></div>`).join('')}
-  </div>
-  <div class="cta-bar dark"><button class="cta" data-go="s15" data-tr="fade" data-id="start">Start shopping together</button></div>`,
-  mount(el) { el.querySelectorAll('[data-n]').forEach(s => { const to = +s.dataset.n, f = s.dataset.f ? 1 : 0, t0 = performance.now() + 2100;
-      const st = now => { const p = Math.max(0, Math.min(1, (now - t0) / 900)); s.textContent = (to * (1 - Math.pow(1 - p, 3))).toFixed(f); if (p < 1) s._r = requestAnimationFrame(st); };
-      s._r = requestAnimationFrame(st); });
-    el._t = setTimeout(() => el.classList.add('go'), 2100); },
-  unmount(el) { clearTimeout(el._t); el.querySelectorAll('[data-n]').forEach(s => cancelAnimationFrame(s._r)); },
-  act: { tog(el, t) { const s = t.querySelector('.sw'); s.classList.toggle('on'); toast((s.classList.contains('on') ? 'On · ' : 'Off · ') + t.querySelector('span').textContent); } } };
+/* ---------- image screens: real fixed CTA instead of the button baked into the picture ---------- */
+const _buildImg = buildImg;
+buildImg = key => { const sc = _buildImg(key), c = IMG[key] && IMG[key].cta;
+  if (c) { const bar = document.createElement('div'); bar.className = 'cta-bar dark';
+    const btn = document.createElement('button'); btn.className = 'cta xcta'; btn.textContent = c.label; btn.dataset.id = c.id; btn._h = c; bar.appendChild(btn); sc.appendChild(bar); }
+  return sc; };
+IMG.s21.hs = []; IMG.s21.cta = { id: 'cont', label: 'Continue', go: 's22' };
+IMG.s23.hs = []; IMG.s23.cta = { id: 'cont', label: 'Continue', go: 's11', tr: 'fade', reset: 1 };
+
+/* ---------- Shop Separately: arrival countdown bar shrinks in real time ---------- */
+const SEP_TOTAL = 21.5 * 60e3; let sepEta = 0;
+const _sepMount = SCR.sep.mount, _sepUnmount = SCR.sep.unmount;
+SCR.sep.mount = el => { _sepMount(el); if (!sepEta || sepEta < Date.now()) sepEta = Date.now() + 15 * 60e3;
+  const fill = el.querySelector('#sfill'), dot = el.querySelector('#sdot'), t = el.querySelector('.sarr b');
+  [fill, dot].forEach(x => x.style.transition = 'width 1s linear, left 1s linear');
+  const tick = () => { const rem = Math.max(0, sepEta - Date.now()), w = rem / SEP_TOTAL * 100, s = Math.ceil(rem / 1000);
+    fill.style.width = w + '%'; dot.style.left = w + '%'; t.textContent = `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
+  [fill, dot].forEach(x => x.style.transition = 'none'); tick(); void fill.offsetWidth; [fill, dot].forEach(x => x.style.transition = 'width 1s linear, left 1s linear');
+  el._eta = setInterval(tick, 1000); };
+SCR.sep.unmount = el => { _sepUnmount(el); clearInterval(el._eta); };
 
 /* ---------- s26 Shop Separately → Recommend ---------- */
 const MATCH = [['pasta', 'carnia', 'Goes with your cream sauce'], ['softener', 'bouquet', 'Pairs with your detergent'], ['acv', 'lacto', 'Goes with your probiotics']];
@@ -148,26 +126,18 @@ SCR.s31 = { tab: 0, bg: '#f1f1f1', render: p => { PK.mode = 'ready'; return SCR.
 
 /* ---------- s30 order progress ---------- */
 SCR.s30 = { bg: '#f1f1f1', render: () => `
-  <div class="scroll"><div class="page ol" style="padding-top:380px">
+  <div class="scroll"><div class="page ol" style="padding-top:318px">
     <h4 class="ol-h">Order List</h4>
-    ${ORDER.map(([k], i) => `<div class="oi tap" data-go="product" data-p="${k}" data-q="picking"><div class="pic"><img src="${ORDER_IMG(k)}" alt=""></div>
-      <div class="tx"><h5>${lbl(k)}</h5><p>${won(P[k].p)}${SEPQ[k] > 1 ? ` · ${SEPQ[k]} items` : ''}</p></div><span class="ost" data-i="${i}"><i></i></span></div>`).join('')}
+    ${ORDER.map(([k]) => `<div class="oi tap" data-go="product" data-p="${k}" data-q="picking"><div class="pic"><img src="${ORDER_IMG(k)}" alt=""></div>
+      <div class="tx"><h5>${lbl(k)}</h5><p>${won(P[k].p)}${SEPQ[k] > 1 ? ` · ${SEPQ[k]} items` : ''}</p></div></div>`).join('')}
   </div></div>
   <div class="op-top">
-    <div class="op-row"><div><small>Estimated time 10:05</small><b id="opL">32min left</b></div><div class="r"><small>Pick Up Zone</small><b>Zone A5</b></div></div>
+    <div class="op-row"><div><small>Estimated time 10:05</small><b>32min left</b></div><div class="r"><small>Pick Up Zone</small><b>Zone A5</b></div></div>
     <div class="op-bar"><i id="opF"></i></div>
-    <div class="op-steps"><span class="done">Payment</span><span class="on" id="opS1">Packaging</span><span id="opS2">Complete</span></div>
-    <div class="op-who"><img src="${A('robot_t.webp')}" alt=""><p><b>Flow Widit A03</b><br><span id="opC">is packing your items at Zone A5</span></p></div>
+    <div class="op-steps"><span class="done">Payment</span><span class="on">Packaging</span><span>Complete</span></div>
   </div>
   <button class="glass" style="left:18px;top:71px" data-act="back" data-id="back"><img src="${A('i_back.svg')}" alt=""></button>`,
-  mount(el) { const f = el.querySelector('#opF'), st = [...el.querySelectorAll('.ost')]; let i = 0;
-    requestAnimationFrame(() => requestAnimationFrame(() => f.style.width = '50%'));
-    el._timer = setInterval(() => { if (i < st.length) { st[i].classList.add('ok'); st[i].innerHTML = ico.check; i++; f.style.width = 50 + 45 * i / st.length + '%';
-        if (st[i]) st[i].classList.add('run'); el.querySelector('#opC').textContent = i < st.length ? `packed ${i} of ${st.length} items` : 'is waiting for you at Zone A5'; }
-      if (i === st.length) { clearInterval(el._timer); f.style.width = '100%'; el.querySelector('#opS1').className = 'done'; el.querySelector('#opS2').className = 'on';
-        el.querySelector('#opL').textContent = 'Ready now'; PK.mode = 'ready'; toast('Ready for pick-up at Zone A5'); } }, 1000);
-    st[0].classList.add('run'); },
-  unmount(el) { clearInterval(el._timer); },
+  mount(el) { const f = el.querySelector('#opF'); requestAnimationFrame(() => requestAnimationFrame(() => f.style.width = '65%')); },
   act: { back() { go('s31', {}, 'pop', { reset: 1 }); } } };
 
 /* ---------- s32 NFC tag at the pick-up zone ---------- */
@@ -191,7 +161,6 @@ SCR.pickdone = { bg: '#fff', auto: [5200, 's34', 'fade'], render: () => { PK.mod
     <h1 class="od-h">Pick-up complete</h1><p class="od-p">All ${n} items are in your bag. Have a nice day, Emma!</p>
     <div class="pd-items">${ORDER.map(([k], i) => `<div class="pd-it" style="animation-delay:${.8 + i * .12}s"><img src="${ORDER_IMG(k)}" alt="">${SEPQ[k] > 1 ? `<b>${SEPQ[k]}</b>` : ''}</div>`).join('')}</div>
     <div class="pd-stats">${[['24 min', 'time saved'], ['+' + Math.round(tot * .01).toLocaleString() + ' P', 'Widit points'], [won(tot), 'paid']].map(([a, b], i) => `<div style="animation-delay:${1.4 + i * .12}s"><b>${a}</b><span>${b}</span></div>`).join('')}</div>
-    <div class="pd-bye"><div class="rb"><img src="${A('robot_t.webp')}" alt=""></div><span>Flow Widit A03 is heading back to its dock</span></div>
   </div></div>
   <div class="cta-bar"><button class="cta" data-go="s34" data-tr="fade" data-id="cont">View my Journey Map</button></div>`; } };
 
