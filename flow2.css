@@ -160,3 +160,6 @@
 .rc-card h4 { font-size: 17.5px; font-weight: 600; line-height: 1.25; } .rc-card p { margin-top: 12px; font-size: 18.5px; }
 .rc-my { position: absolute; left: 207px; top: 792px; width: 118px; height: 48px; z-index: 3; border-radius: 24px; background: rgba(255,255,255,.72); color: #333; font-size: 17px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); animation: up10 .5s both .8s; }
 .rc-map { left: 337px; top: 792px; animation: up10 .5s both .85s; }
+
+/* s22 Pay (baked in the bottom layer) sits 40px from the bottom like every other CTA */
+.layer.bot.dark { bottom: -6px; }

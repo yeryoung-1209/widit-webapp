@@ -112,14 +112,14 @@ buildImg = key => { const sc = _buildImg(key), c = IMG[key] && IMG[key].cta;
 IMG.s21.hs = []; IMG.s21.cta = { id: 'cont', label: 'Continue', go: 's22' };
 IMG.s23.hs = []; IMG.s23.cta = { id: 'cont', label: 'Continue', go: 's11', tr: 'fade', reset: 1 };
 
-/* ---------- Shop Separately: arrival countdown — exhibition speed (15:00 → 0:00 in 60 s, then loops), bar shrinks with it ---------- */
+/* ---------- Shop Separately: arrival countdown — exhibition speed (15 min → 0 in 60 s, then loops). Shown in minutes like Figma ('15 min'), bar shrinks smoothly ---------- */
 const SEP_TOTAL = 21.5 * 60e3, SEP_ETA = 15 * 60e3, SEP_SPEED = 15; let sepT0 = 0;
 const _sepMount = SCR.sep.mount, _sepUnmount = SCR.sep.unmount;
 SCR.sep.mount = el => { _sepMount(el); if (!sepT0) sepT0 = Date.now();
   const fill = el.querySelector('#sfill'), dot = el.querySelector('#sdot'), t = el.querySelector('.sarr b');
   fill.style.transition = dot.style.transition = 'none';
   const tick = () => { let rem = SEP_ETA - (Date.now() - sepT0) * SEP_SPEED; if (rem <= 0) { sepT0 = Date.now(); rem = SEP_ETA; }
-    const w = rem / SEP_TOTAL * 100, s = Math.ceil(rem / 1000); fill.style.width = w + '%'; dot.style.left = w + '%'; t.textContent = `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
+    const w = rem / SEP_TOTAL * 100; fill.style.width = w + '%'; dot.style.left = w + '%'; t.textContent = `${Math.ceil(rem / 60e3)} min`; };
   tick(); el._eta = setInterval(tick, 100); };
 SCR.sep.unmount = el => { _sepUnmount(el); clearInterval(el._eta); };
 
