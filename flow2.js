@@ -157,7 +157,7 @@ SCR.s26 = { bg: '#fafafa', render: () => `
 /* ---------- s33 Talking to Widit (added items) ---------- */
 SCR.s33 = { bg: '#fff', auto: [4200, 's27', 'fade'], render: () => `
   <div class="tk-bg"><i></i><i></i><i></i></div>
-  <div class="store tap" style="z-index:3" data-go="s35">Widit Store, ${STORE} <img src="${A('i_arrowdown.svg')}" alt=""></div>
+  <div class="store tap" style="z-index:3" data-go="s35">Widit Store, Gangnam <img src="${A('i_arrowdown.svg')}" alt=""></div>
   <div class="tk-hit" data-go="s27" data-tr="fade" data-id="talk"></div>
   <h2 class="tk-h">Talking to Widit<span class="tdots"><i>.</i><i>.</i><i>.</i></span></h2><p class="tk-p">You are currently shopping happily ever after.</p>
   <button class="glass" style="left:337px;top:258px;width:56px;height:56px" data-go="sep" data-tr="fade" data-id="map">${ico.map}</button>

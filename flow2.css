@@ -184,3 +184,6 @@
 
 /* attract-mode hint: a little higher and larger */
 #demoBadge { bottom: 26px; padding: 8px 18px; font-size: 15px; font-weight: 600; }
+
+/* long brand names never run past the card */
+.card .br { max-width: calc(100% - 30px); overflow: hidden; text-overflow: ellipsis; }
