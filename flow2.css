@@ -163,3 +163,21 @@
 
 /* s22 Pay (baked in the bottom layer) sits 40px from the bottom like every other CTA */
 .layer.bot.dark { bottom: -6px; }
+
+/* liquid glass — segmented controls, tab bar, glass buttons */
+.lqx .lq { position: absolute; z-index: 0; border-radius: 99px; pointer-events: none; transition: background .22s, box-shadow .22s, transform .35s cubic-bezier(.3,1.6,.45,1); }
+.lqx .lqt { position: relative; z-index: 1; }
+.lq-light button.on { background: transparent; }
+.lq-light .lq { background: rgba(118,118,128,.12); }
+.lq-light .lq.moving, .lq-light .lq.press { background: rgba(255,255,255,.58); box-shadow: inset 0 0 0 1px rgba(255,255,255,.95), inset 0 -6px 12px rgba(110,130,200,.14), 0 6px 18px rgba(0,0,0,.07);
+  -webkit-backdrop-filter: blur(3px) saturate(1.8); backdrop-filter: blur(3px) saturate(1.8); }
+.lq-dark .seg.on { background: #fff; }
+.lq-dark .lq { background: #283039; }
+.lq-dark .lq.moving, .lq-dark .lq.press { background: rgba(40,48,57,.72); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 0 0 1px rgba(255,255,255,.14), 0 6px 18px rgba(0,0,0,.1); }
+.lq.press { transform: scale(1.08); }
+#tabbar button { z-index: 1; }
+.tb-lq { position: absolute; z-index: 0; border-radius: 99px; pointer-events: none; background: rgba(255,255,255,.62);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.95), inset 0 -8px 14px rgba(110,130,200,.15), 0 6px 18px rgba(0,0,0,.08); -webkit-backdrop-filter: blur(6px) saturate(1.8); backdrop-filter: blur(6px) saturate(1.8); }
+.glass { transition: transform .45s cubic-bezier(.3,1.6,.45,1), box-shadow .25s; }
+.glass:active { transform: scale(1.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), 0 6px 24px rgba(0,0,0,.08); transition-duration: .18s; }
+.pkb { position: absolute; z-index: 5; }

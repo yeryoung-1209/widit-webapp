@@ -163,7 +163,7 @@ SCR.s33 = { bg: '#fff', auto: [4200, 's27', 'fade'], render: () => `
   <button class="glass" style="left:337px;top:258px;width:56px;height:56px" data-go="sep" data-tr="fade" data-id="map">${ico.map}</button>
   <div class="tk-sheet"><h4>Added items</h4>${ORDER.map(([k]) => `<div class="oi"><div class="pic tap" data-go="product" data-p="${k}" data-q="picking"><img src="${ORDER_IMG(k)}" alt=""></div>
     <div class="tx"><h5>${lbl(k)}</h5><p>${won(P[k].p)}</p></div><div class="qty2"><button data-act="dec" data-k="${k}">−</button><b>${SEPQ[k]}</b><button data-act="inc" data-k="${k}">+</button></div></div>`).join('')}</div>`,
-  mount(el) { const c = document.createElement('canvas'); c.className = 'wave'; Object.assign(c.style, { left: '30px', top: '212px', width: '280px', height: '84px', zIndex: 2 }); c.width = 840; c.height = 252;
+  mount(el) { const c = document.createElement('canvas'); c.className = 'wave'; Object.assign(c.style, { left: '30px', top: '196px', width: '280px', height: '66px', zIndex: 2 }); c.width = 840; c.height = 198;
     el.appendChild(c); el._wave = startWave(c, 1, 'light'); },
   act: { inc(el, t) { clearTimeout(autoT); const k = t.dataset.k; SEPQ[k]++; t.parentNode.querySelector('b').textContent = SEPQ[k]; },
     dec(el, t) { clearTimeout(autoT); const k = t.dataset.k; SEPQ[k] = Math.max(1, SEPQ[k] - 1); t.parentNode.querySelector('b').textContent = SEPQ[k]; } } };
@@ -173,15 +173,23 @@ SCR.s28 = { bg: '#eef0f6', render: () => `
   <div class="cf-bg"></div>
   <div class="cf-txt"><h1>Your order is confirmed.<br>Be at Zone A5 in 10 minutes.</h1><p>Your order is ready for pickup.<br>Flow Widit will prepare your items safely.</p></div>
   <div class="cta-bar" style="background:none"><button class="cta" data-act="cont" data-id="cont">Continue</button></div>`,
-  act: { cont() { PK.mode = 'packing'; go('s29', {}, 'fade'); } } };
+  act: { cont() { PK.mode = 'packing'; PK.t0 = Date.now(); go('s29', {}, 'fade'); } } };
 
 /* ---------- s29 / s31 Home with the live pick-up banner ---------- */
+/* packing countdown — exhibition speed: 32 min → 0 in 64 s, then loops. Shared by the Home banner and s30 */
+const PK_MIN = 32, PK_SPEED = 30;
+const pkLeft = () => { if (!PK.t0) PK.t0 = Date.now(); let m = PK_MIN - (Date.now() - PK.t0) * PK_SPEED / 60e3; if (m <= 0) { PK.t0 = Date.now(); m = PK_MIN; } return m; };
+const pkText = () => `${Math.ceil(pkLeft())}min left`;
+const pkBar = () => 65 + 35 * (1 - pkLeft() / PK_MIN);
 const pkBanner = mode => `<div class="pkb tap ${mode}" data-id="banner" ${mode === 'ready' ? 'data-go="s32" data-tr="up"' : 'data-go="s30"'}>
-  <div><small>Estimated time 10:05</small><b>${mode === 'ready' ? 'Pick up now' : '32min left'}</b></div>
+  <div><small>Estimated time 10:05</small><b class="pkm">${mode === 'ready' ? 'Pick up now' : pkText()}</b></div>
   <div class="r"><small>Pick Up Zone</small><b>Zone A5</b></div></div>`;
 const _homeR = SCR.home.render;
-SCR.home.render = p => { const h = _homeR(p); return PK.mode ? h.replace('<div class="page" style="padding-top:0">', '<div class="page" style="padding-top:0">' + pkBanner(PK.mode)) : h; };
-SCR.s29 = { tab: 0, bg: '#f1f1f1', render: p => { PK.mode = 'packing'; return SCR.home.render(p); } };
+SCR.home.render = p => _homeR(p) + (PK.mode ? pkBanner(PK.mode) : '');
+const pkMount = el => { const b = el.querySelector('.pkb.packing .pkm'); if (b) el._pk = setInterval(() => b.textContent = pkText(), 250); };
+const pkUnmount = el => clearInterval(el._pk);
+SCR.home.mount = pkMount; SCR.home.unmount = pkUnmount;
+SCR.s29 = { tab: 0, bg: '#f1f1f1', render: p => { PK.mode = 'packing'; return SCR.home.render(p); }, mount: pkMount, unmount: pkUnmount };
 SCR.s31 = { tab: 0, bg: '#f1f1f1', render: p => { PK.mode = 'ready'; return SCR.home.render(p); } };
 
 /* ---------- s30 order progress ---------- */
@@ -192,12 +200,14 @@ SCR.s30 = { bg: '#f1f1f1', render: () => `
       <div class="tx"><h5>${lbl(k)}</h5><p>${won(P[k].p)}${SEPQ[k] > 1 ? ` · ${SEPQ[k]} items` : ''}</p></div></div>`).join('')}
   </div></div>
   <div class="op-top">
-    <div class="op-row"><div><small>Estimated time 10:05</small><b>32min left</b></div><div class="r"><small>Pick Up Zone</small><b>Zone A5</b></div></div>
-    <div class="op-bar"><i id="opF"></i></div>
+    <div class="op-row"><div><small>Estimated time 10:05</small><b id="opL">${pkText()}</b></div><div class="r"><small>Pick Up Zone</small><b>Zone A5</b></div></div>
+    <div class="op-bar"><i id="opF" style="width:${pkBar()}%"></i></div>
     <div class="op-steps"><span class="done">Payment</span><span class="on">Packaging</span><span>Complete</span></div>
   </div>
   <button class="glass" style="left:18px;top:71px" data-act="back" data-id="back"><img src="${A('i_back.svg')}" alt=""></button>`,
-  mount(el) { const f = el.querySelector('#opF'); requestAnimationFrame(() => requestAnimationFrame(() => f.style.width = '65%')); },
+  mount(el) { const f = el.querySelector('#opF'), l = el.querySelector('#opL'); f.style.transition = 'none';
+    el._pk = setInterval(() => { f.style.width = pkBar() + '%'; l.textContent = pkText(); }, 100); },
+  unmount(el) { clearInterval(el._pk); },
   act: { back() { go('s31', {}, 'pop', { reset: 1 }); } } };
 
 /* ---------- s32 NFC tag at the pick-up zone ---------- */
@@ -259,3 +269,49 @@ SCR.shop.render = p => _shopR(p).replace('Widit Store, Giheung', `Widit Store, $
 /* ---------- attract mode: pick-up complete screen sits between NFC and the journey map ---------- */
 (() => { const i = DEMO.findIndex((s, j) => s[0] === 'tap' && s[1] === 'banner' && DEMO[j + 1] && DEMO[j + 1][0] === 'auto' && j > DEMO.length - 10);
   if (i > -1) DEMO.splice(i + 2, 0, ['auto']); })();
+
+/* =========================================================
+   Liquid-glass interactions (iOS 26 style). Resting look stays exactly as in Figma;
+   the glass lens only appears while something moves or is pressed.
+   ========================================================= */
+const lqRect = b => ({ x: b.offsetLeft, y: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight });
+function lqAnim(ind, a, b, dur = 560) {
+  const ca = a.x + a.w / 2, cb = b.x + b.w / 2, mw = Math.max(a.w, b.w) * 1.28, mc = ca + (cb - ca) * .55;
+  ind.classList.add('moving'); clearTimeout(ind._t); ind._t = setTimeout(() => ind.classList.remove('moving'), dur * .8);
+  ind.animate([
+    { left: a.x + 'px', width: a.w + 'px', transform: 'scale(1)' },
+    { left: mc - mw / 2 + 'px', width: mw + 'px', transform: 'scale(1.06, .88)', offset: .42 },
+    { left: b.x + 'px', width: b.w + 'px', transform: 'scale(1)' }], { duration: dur, easing: 'cubic-bezier(.3,1.25,.4,1)' });
+}
+function lqSetup(box, kind) {
+  box.classList.add('lqx', kind);
+  [...box.querySelectorAll('button')].forEach(b => { if (!b.querySelector('.lqt')) b.innerHTML = `<span class="lqt">${b.innerHTML}</span>`; });
+  const ind = document.createElement('i'); ind.className = 'lq'; box.prepend(ind);
+  const place = b => { const r = lqRect(b); Object.assign(ind.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }); };
+  const on = box.querySelector('button.on'); on && place(on);
+  box.addEventListener('pointerdown', e => { if (e.target.closest('button.on')) { ind.classList.add('press'); } }, { passive: true });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => box.addEventListener(ev, () => ind.classList.remove('press'), { passive: true }));
+  return { ind, place, move(from, to) { if (!from || !to || from === to) return; place(to); lqAnim(ind, lqRect(from), lqRect(to)); } };
+}
+/* Map ↔ Recommend: the two tabs are separate screens, so the lens carries over between them */
+const LQ = { idx: null, t: 0 };
+document.addEventListener('click', e => { if (e.target.closest('.segc button')) LQ.t = Date.now(); }, true);
+const segcMount = el => { const box = el.querySelector('.segc'); if (!box) return; const lq = lqSetup(box, 'lq-light'), btns = [...box.querySelectorAll('button')];
+  const idx = btns.findIndex(b => b.classList.contains('on'));
+  const prev = LQ.idx; if (prev !== null && prev !== idx && Date.now() - LQ.t < 1200) { lq.place(btns[prev]); requestAnimationFrame(() => lq.move(btns[prev], btns[idx])); }
+  LQ.idx = idx; };
+{ const m = SCR.sep.mount; SCR.sep.mount = el => { m(el); segcMount(el); }; }
+{ const m = SCR.s26.mount; SCR.s26.mount = el => { m(el); segcMount(el); }; }
+/* My Widit Data: Type / Signals / Flow */
+{ const m = SCR.mydata.mount, a = SCR.mydata.act.seg;
+  SCR.mydata.mount = el => { m(el); el._lq = lqSetup(el.querySelector('.segs'), 'lq-dark'); };
+  SCR.mydata.act.seg = (el, t) => { const from = el.querySelector('.seg.on'); a(el, t); el._lq.move(from, t); }; }
+/* Tab bar: a glass bubble slides from the old tab to the new one, then melts away */
+document.querySelector('#tabbar').addEventListener('click', e => {
+  const to = e.target.closest('button[data-tab]'), from = document.querySelector('#tabbar button.act'); if (!to || !from || to === from) return;
+  const bar = document.querySelector('#tabbar'), bub = document.createElement('i'); bub.className = 'tb-lq'; bar.appendChild(bub);
+  const a = lqRect(from), b = lqRect(to), w = 64, h = 52, y = a.y + (a.h - h) / 2;
+  Object.assign(bub.style, { top: y + 'px', height: h + 'px', width: w + 'px', left: a.x + (a.w - w) / 2 + 'px' });
+  lqAnim(bub, { x: a.x + (a.w - w) / 2, w }, { x: b.x + (b.w - w) / 2, w }, 520);
+  bub.animate([{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: 760, easing: 'ease-out' }).onfinish = () => bub.remove();
+}, true);
