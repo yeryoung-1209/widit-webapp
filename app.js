@@ -695,7 +695,7 @@ function layout(){
      Use the full screen height there so tab bar and CTAs sit on the real bottom edge. */
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   const w = innerWidth, phone0 = w <= 600 && w < innerHeight;
-  const h = phone0 && standalone ? Math.max(innerHeight, screen.height, document.documentElement.clientHeight) : innerHeight, phone = phone0;
+  const h = innerHeight, phone = phone0;
   const stage = document.getElementById('stage'); stage.style.height = h + 'px'; stage.style.bottom = 'auto';
   let s, H, left = 0, top = 0;
   if (phone) { s = w / 402; H = h / s; document.body.classList.remove('framed'); }
