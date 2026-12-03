@@ -315,3 +315,9 @@ document.querySelector('#tabbar').addEventListener('click', e => {
   lqAnim(bub, { x: a.x + (a.w - w) / 2, w }, { x: b.x + (b.w - w) / 2, w }, 520);
   bub.animate([{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: 760, easing: 'ease-out' }).onfinish = () => bub.remove();
 }, true);
+
+/* ---------- Widit tab (image screens s10/s11): the tab bar baked into the picture is painted out,
+   and the real tab bar (fixed to the bottom like every other tab) is shown instead ---------- */
+IMG.s10.tab = IMG.s11.tab = 2;
+['s10', 's11'].forEach(k => { IMG[k].hs = IMG[k].hs.filter(h => !/^tab\d$/.test(h.id || '')); });
+tabOf = k => isCode(k) ? SCR[k].tab : (IMG[k] && IMG[k].tab);

@@ -691,13 +691,18 @@ app.addEventListener('pointerup', () => clearTimeout(lpT));
    LAYOUT + BOOT
    ========================================================= */
 function layout(){
-  const w = innerWidth, h = innerHeight, phone = w <= 600 && w < h;
+  /* Home-screen app on iPhone: innerHeight can come back without the home-indicator strip (a black bar at the bottom).
+     Use the full screen height there so tab bar and CTAs sit on the real bottom edge. */
+  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const w = innerWidth, phone0 = w <= 600 && w < innerHeight;
+  const h = phone0 && standalone ? Math.max(innerHeight, screen.height, document.documentElement.clientHeight) : innerHeight, phone = phone0;
+  const stage = document.getElementById('stage'); stage.style.height = h + 'px'; stage.style.bottom = 'auto';
   let s, H, left = 0, top = 0;
   if (phone) { s = w / 402; H = h / s; document.body.classList.remove('framed'); }
   else { s = Math.min(1, (h - 40) / 874); H = 874; left = (w - 402 * s) / 2; top = (h - 874 * s) / 2; document.body.classList.add('framed'); }
   Object.assign(app.style, { transform: `translate(${left}px,${top}px) scale(${s})`, height: H + 'px' });
 }
-layout(); addEventListener('resize', layout);
+layout(); addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 300)); addEventListener('pageshow', () => setTimeout(layout, 100)); setTimeout(layout, 400);
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('contextmenu', e => e.preventDefault());
 

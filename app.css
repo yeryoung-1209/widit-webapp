@@ -1,6 +1,6 @@
 @font-face { font-family: "Pretendard"; src: url(a/pretendard.woff2) format("woff2"); font-weight: 45 920; font-display: block; }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
-html, body { height: 100%; background: #0b0b0c; overflow: hidden; overscroll-behavior: none; touch-action: manipulation; }
+html, body { height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; touch-action: manipulation; }
 body { font-family: "Pretendard", -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif; color: #171717; -webkit-font-smoothing: antialiased; }
 img { -webkit-user-drag: none; display: block; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
@@ -346,8 +346,8 @@ canvas.wave { position: absolute; z-index: 3; pointer-events: none; }
 
 /* robot arrival */
 .robot-big { position: absolute; left: 50%; top: 292px; width: 262px; margin-left: -131px; z-index: 2; pointer-events: none;
-  animation: rbIn 1.2s cubic-bezier(.16,.9,.22,1) both .15s, rbFloat 4s ease-in-out 1.4s infinite; filter: drop-shadow(0 30px 40px rgba(0,0,0,.55)); }
-@keyframes rbIn { from { opacity: 0; transform: translateY(150px) scale(.86); filter: blur(10px) drop-shadow(0 30px 40px rgba(0,0,0,.55)); } to { opacity: 1; transform: none; } }
+  animation: rbIn 1.2s cubic-bezier(.16,.9,.22,1) both .15s, rbFloat 4s ease-in-out 1.4s infinite; }
+@keyframes rbIn { from { opacity: 0; transform: translateY(150px) scale(.86); } to { opacity: 1; transform: none; } }
 @keyframes rbFloat { 50% { transform: translateY(-8px); } }
 .arrive-glow { position: absolute; left: 50%; top: 560px; width: 360px; height: 360px; margin-left: -180px; border-radius: 50%; z-index: 1; pointer-events: none;
   background: radial-gradient(closest-side, rgba(90,120,255,.45), rgba(90,120,255,0)); animation: agl 2.6s ease-in-out infinite; }

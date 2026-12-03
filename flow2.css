@@ -187,3 +187,6 @@
 
 /* long brand names never run past the card */
 .card .br { max-width: calc(100% - 30px); overflow: hidden; text-overflow: ellipsis; }
+
+/* recommendation screen: bottom buttons hug the real bottom edge on every phone height */
+.rc-my, .rc-map { top: auto !important; bottom: 34px; }
