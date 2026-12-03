@@ -330,23 +330,3 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.addEventListener('controllerchange', () => { pendingReload = true; });
   setInterval(() => { if (pendingReload && demo.on) location.reload(); }, 3000);
 }
-
-/* v16 debug: measure the real viewport on the iPhone home-screen app (shown 25s after launch) */
-(function(){
-  const sa = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  if (!sa && !/dbg/.test(location.search)) return;
-  const mk = css => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;width:1px;visibility:hidden;pointer-events:none;' + css; document.body.appendChild(d); return d; };
-  const pf = mk('top:0;bottom:0'), pl = mk('top:0;height:100lvh'), pd = mk('top:0;height:100dvh'),
-        ps = mk('top:0;height:1px;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)');
-  document.documentElement.style.background = '#ff00ff'; document.body.style.background = '#ff00ff';
-  const box = document.createElement('div');
-  box.style.cssText = 'position:fixed;left:8px;top:60px;z-index:99999;background:rgba(0,0,0,.8);color:#0f0;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre;pointer-events:none';
-  document.body.appendChild(box);
-  const upd = () => { const vv = window.visualViewport || {}; const cs = getComputedStyle(ps);
-    box.textContent = 'v17 debug\ninner ' + innerWidth + 'x' + innerHeight + '\nscreen ' + screen.width + 'x' + screen.height +
-      '\nclientH ' + document.documentElement.clientHeight + '\nvv ' + Math.round(vv.height||0) + ' top ' + Math.round(vv.offsetTop||0) +
-      '\nfixed ' + Math.round(pf.getBoundingClientRect().height) + '  lvh ' + Math.round(pl.getBoundingClientRect().height) + '  dvh ' + Math.round(pd.getBoundingClientRect().height) +
-      '\nsafe T ' + cs.paddingTop + ' B ' + cs.paddingBottom + '\nstage ' + Math.round(document.getElementById("stage").getBoundingClientRect().height) + '\nstandalone ' + sa; };
-  upd(); const t = setInterval(upd, 500);
-  setTimeout(() => { clearInterval(t); box.remove(); document.documentElement.style.background = ''; document.body.style.background = ''; }, 25000);
-})();
