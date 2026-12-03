@@ -695,8 +695,19 @@ function layout(){
      Use the full screen height there so tab bar and CTAs sit on the real bottom edge. */
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   const w = innerWidth, phone0 = w <= 600 && w < innerHeight;
-  const h = innerHeight, phone = phone0;
+  /* iPhone home-screen app (iOS 26): the page is drawn to the bottom edge, but innerHeight stops short of it.
+     Measure 100lvh, and size html/body/stage to it with position:absolute (fixed content is clipped at innerHeight). */
+  let h = innerHeight;
+  if (phone0 && standalone) {
+    let pr = document.getElementById('lvhProbe');
+    if (!pr) { pr = document.createElement('div'); pr.id = 'lvhProbe'; pr.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:100lvh;visibility:hidden;pointer-events:none'; document.body.appendChild(pr); }
+    const lvh = pr.getBoundingClientRect().height;
+    h = Math.min(screen.height, Math.max(innerHeight, lvh || 0));
+    document.documentElement.style.height = document.body.style.height = h + 'px';
+  }
+  const phone = phone0;
   const stage = document.getElementById('stage'); stage.style.height = h + 'px'; stage.style.bottom = 'auto';
+  if (phone0 && standalone) { stage.style.position = 'absolute'; stage.style.top = '0'; }
   let s, H, left = 0, top = 0;
   if (phone) { s = w / 402; H = h / s; document.body.classList.remove('framed'); }
   else { s = Math.min(1, (h - 40) / 874); H = 874; left = (w - 402 * s) / 2; top = (h - 874 * s) / 2; document.body.classList.add('framed'); }

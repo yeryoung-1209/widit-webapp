@@ -343,10 +343,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   box.style.cssText = 'position:fixed;left:8px;top:60px;z-index:99999;background:rgba(0,0,0,.8);color:#0f0;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre;pointer-events:none';
   document.body.appendChild(box);
   const upd = () => { const vv = window.visualViewport || {}; const cs = getComputedStyle(ps);
-    box.textContent = 'v16 debug\ninner ' + innerWidth + 'x' + innerHeight + '\nscreen ' + screen.width + 'x' + screen.height +
+    box.textContent = 'v17 debug\ninner ' + innerWidth + 'x' + innerHeight + '\nscreen ' + screen.width + 'x' + screen.height +
       '\nclientH ' + document.documentElement.clientHeight + '\nvv ' + Math.round(vv.height||0) + ' top ' + Math.round(vv.offsetTop||0) +
       '\nfixed ' + Math.round(pf.getBoundingClientRect().height) + '  lvh ' + Math.round(pl.getBoundingClientRect().height) + '  dvh ' + Math.round(pd.getBoundingClientRect().height) +
-      '\nsafe T ' + cs.paddingTop + ' B ' + cs.paddingBottom + '\nstandalone ' + sa; };
+      '\nsafe T ' + cs.paddingTop + ' B ' + cs.paddingBottom + '\nstage ' + Math.round(document.getElementById("stage").getBoundingClientRect().height) + '\nstandalone ' + sa; };
   upd(); const t = setInterval(upd, 500);
   setTimeout(() => { clearInterval(t); box.remove(); document.documentElement.style.background = ''; document.body.style.background = ''; }, 25000);
 })();
