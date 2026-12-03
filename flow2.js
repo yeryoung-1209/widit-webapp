@@ -321,3 +321,12 @@ document.querySelector('#tabbar').addEventListener('click', e => {
 IMG.s10.tab = IMG.s11.tab = 2;
 ['s10', 's11'].forEach(k => { IMG[k].hs = IMG[k].hs.filter(h => !/^tab\d$/.test(h.id || '')); });
 tabOf = k => isCode(k) ? SCR[k].tab : (IMG[k] && IMG[k].tab);
+
+/* ---------- auto-update for the exhibition phone: check for a new deploy every 3 min;
+   when one is installed, reload only while the attract demo is playing (never under a visitor's finger) ---------- */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  let pendingReload = false;
+  navigator.serviceWorker.getRegistration().then(r => { if (r) setInterval(() => r.update().catch(() => {}), 3 * 60e3); });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { pendingReload = true; });
+  setInterval(() => { if (pendingReload && demo.on) location.reload(); }, 3000);
+}
